@@ -97,10 +97,11 @@ public class GRFreebooter extends GRole {
     public void onDeath(GPlayer gp) {
         if (gp.getRoleInfo() != null) {
             double modifier = gp.getRoleInfo().getHealthModifier() - 2;
-            if (modifier < -14) {
-                modifier = -14;
+            if (modifier < -10) {
+                modifier = -10;
             }
             gp.getRoleInfo().setHealthModifier(modifier);
+            gp.saveRoleInfo();
         }
     }
 

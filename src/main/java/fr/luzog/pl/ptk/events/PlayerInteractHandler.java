@@ -42,12 +42,7 @@ public class PlayerInteractHandler {
         }
 
         if (a == Action.RIGHT_CLICK_BLOCK && e.hasBlock())
-            if (e.getClickedBlock().getType() == Material.TNT && !isGod
-                    && !GManager.getCurrentGame().getOptions().getAssaults().isActivated()) {
-                p.sendMessage("§cLes assauts ne sont pas activés.");
-                e.setCancelled(true);
-                return;
-            } else if (e.getClickedBlock().getType() == Material.CHEST) {
+            if (e.getClickedBlock().getType() == Material.CHEST) {
                 if (Objects.equals(fp.getTeamId(), GTeam.SPECS_ID)
                         && p.getGameMode() != org.bukkit.GameMode.SPECTATOR) {
                     p.sendMessage("§cVous ne pouvez pas ouvrir de coffre.");
@@ -77,11 +72,7 @@ public class PlayerInteractHandler {
                             p.sendMessage("§cVous ne pouvez pas ouvrir ce coffre.");
                             e.setCancelled(true);
                             break;
-                        } else if (!GManager.getCurrentGame().getOptions().getAssaults().isActivated()) {
-                            p.sendMessage("§7§oVous ouvrez un coffre §6" + t.getColor() + t.getName()
-                                    + "§7§o, prenez garde avant le début des assauts...");
-                            break;
-                        } else {
+                        }  else {
                             p.sendMessage("§cVous ne pouvez pas ouvrir le coffre car il appartient à l'équipe §6" + t.getName() + "§c.");
                             e.setCancelled(true);
                             return;

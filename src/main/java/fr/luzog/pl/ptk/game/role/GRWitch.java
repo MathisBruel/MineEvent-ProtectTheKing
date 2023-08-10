@@ -90,7 +90,7 @@ public class GRWitch extends GRole {
         super.setHealth(16);
         super.setPotionLimit(PotionEffectType.INCREASE_DAMAGE, 0);
         super.setPotionLimit(PotionEffectType.HARM, 1);
-        super.setDaysRunnable(2, (players) -> {
+        super.setDaysRunnable(1, (players) -> {
             players.forEach((player) -> {
                 // 2x 16388: Poison I throwable
                 // 2x 16424: Weakness I throwable

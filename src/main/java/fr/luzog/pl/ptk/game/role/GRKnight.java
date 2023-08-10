@@ -27,7 +27,7 @@ public class GRKnight extends GRole {
         super.setBase(Heads.MISC_CROWN_ICON_BLACK.getSkull());
         super.setHealth(24);
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.SPEED, 0, false));
-        super.setDaysRunnable(2, players -> {
+        super.setDaysRunnable(1, players -> {
             players.forEach(player -> {
                 player.addWaitingItem(true,
                         Items.builder(Material.CHAINMAIL_HELMET).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 1).build(),

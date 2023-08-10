@@ -245,6 +245,7 @@ public class GTeam {
             if (p.getName() != null)
                 scoreboardTeam.addPlayer(Bukkit.getOfflinePlayer(p.getName()));
         });
+        System.out.println("Updated players for team " + getName() + " (" + getPlayers().size() + " players)");
     }
 
     public void updateParams() {

@@ -24,12 +24,18 @@ public enum ZRole {
 
     WIZARD("Sorcier", 0f, 3, Collections.singletonList(
             new EffectItem(PotionEffectType.FIRE_RESISTANCE, 1000000, 0, false)), Arrays.asList(
-                    new KitItem(Material.POTION, 1, (short) 8226, "§9Potion de Vitesse I", null, null),
-                    new KitItem(Material.POTION, 1, (short) 8226, "§9Potion de Vitesse I", null, null),
-                    new KitItem(Material.POTION, 1, (short) 16421, "§5Potion de Soin II", null, null),
-                    new KitItem(Material.POTION, 1, (short) 16421, "§5Potion de Soin II", null, null),
-                    new KitItem(Material.POTION, 1, (short) 16421, "§5Potion de Soin II", null, null),
-                    new KitItem(Material.BREWING_STAND_ITEM, 1, (short) 0, "§6Alambic", null, null)
+            new KitItem(Material.POTION, 1, (short) 8226, "§9Potion de Vitesse I", null, null),
+            new KitItem(Material.POTION, 1, (short) 8226, "§9Potion de Vitesse I", null, null),
+            new KitItem(Material.POTION, 1, (short) 16421, "§5Potion de Soin II", null, null),
+            new KitItem(Material.POTION, 1, (short) 16421, "§5Potion de Soin II", null, null),
+            new KitItem(Material.POTION, 1, (short) 16421, "§5Potion de Soin II", null, null),
+            new KitItem(Material.BREWING_STAND_ITEM, 1, (short) 0, "§6Alambic", null, null),
+            new KitItem(Material.NETHER_STALK, 3, (short) 0, "§cNether Wart", null, null),
+            new KitItem(Material.GLASS_BOTTLE, 3, (short) 0, "§fFiole vide", null, null),
+            new KitItem(Material.SUGAR, 1, (short) 0, "§fSucre", null, null),
+            new KitItem(Material.GLOWSTONE_DUST, 1, (short) 0, "§ePoudre Lumineuse", null, null),
+            new KitItem(Material.REDSTONE, 1, (short) 0, "§cPoudre Rouge", null, null),
+            new KitItem(Material.MAGMA_CREAM, 1, (short) 0, "§6Crème de Magma", null, null)
     ), null),
 
     WITCH("Sorcière", 0f, 3, Collections.singletonList(
@@ -39,7 +45,14 @@ public enum ZRole {
             new KitItem(Material.POTION, 1, (short) 16388, "§2Potion de Poison I", null, null),
             new KitItem(Material.POTION, 1, (short) 16385, "§dPotion de Régénération I", null, null),
             new KitItem(Material.POTION, 1, (short) 16428, "§8Potion de Dégâts II", null, null),
-            new KitItem(Material.BREWING_STAND_ITEM, 1, (short) 0, "§6Alambic", null, null)
+            new KitItem(Material.BREWING_STAND_ITEM, 1, (short) 0, "§6Alambic", null, null),
+            new KitItem(Material.NETHER_STALK, 3, (short) 0, "§cNether Wart", null, null),
+            new KitItem(Material.GLASS_BOTTLE, 3, (short) 0, "§fFiole vide", null, null),
+            new KitItem(Material.SUGAR, 1, (short) 0, "§fSucre", null, null),
+            new KitItem(Material.GLOWSTONE_DUST, 1, (short) 0, "§ePoudre Lumineuse", null, null),
+            new KitItem(Material.REDSTONE, 1, (short) 0, "§cPoudre Rouge", null, null),
+            new KitItem(Material.MAGMA_CREAM, 1, (short) 0, "§6Crème de Magma", null, null)
+
     ), null),
 
     ARCHER("Archer", 0f, 3, Collections.singletonList(

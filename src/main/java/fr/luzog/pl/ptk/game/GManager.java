@@ -1,6 +1,8 @@
 package fr.luzog.pl.ptk.game;
 
 import fr.luzog.pl.ptk.Main;
+import fr.luzog.pl.ptk.game.role.GRKing;
+import fr.luzog.pl.ptk.game.role.GRole;
 import fr.luzog.pl.ptk.utils.*;
 import org.bukkit.*;
 import org.bukkit.Color;
@@ -26,9 +28,9 @@ import java.util.stream.Collectors;
 
 public class GManager {
 
-    public static enum State {WAITING, RUNNING, PAUSED, ENDED}
+    public enum State {WAITING, RUNNING, PAUSED, ENDED}
 
-    public static enum Weather {CLEAR, RAIN, THUNDER}
+    public enum Weather {CLEAR, RAIN, THUNDER}
 
     public static final String CONFIG_FILE = "%s/Manager.yml";
     public static ArrayList<GManager> registered = new ArrayList<>();
@@ -48,9 +50,7 @@ public class GManager {
                     for (String o : config.getOptions())
                         if (o != null) {
                             GOptions.GOption option = o.equalsIgnoreCase("pvp") ? manager.getOptions().getPvp()
-                                    : o.equalsIgnoreCase("nether") ? manager.getOptions().getNether()
-                                    : o.equalsIgnoreCase("assaults") ? manager.getOptions().getAssaults()
-                                    : o.equalsIgnoreCase("end") ? manager.getOptions().getEnd() : null;
+                                    : o.equalsIgnoreCase("nether") ? manager.getOptions().getNether() : null;
                             if (option != null) {
                                 Utils.tryTo(printStackTrace, () -> option.setName(Objects.requireNonNull(config.getOptionName(o))));
                                 Utils.tryTo(printStackTrace, () -> option.setActivationDay(config.getOptionActivation(o)));
@@ -187,7 +187,7 @@ public class GManager {
                             if (fff.isFile() && fff.getName().toLowerCase().endsWith(".yml"))
                                 try {
                                     Config.Player pc = new Config.Player(String.format("%s/players/%s", f.getName(), fff.getName())).load();
-                                    GPlayer player = new GPlayer(fff.getName().substring(0, fff.getName().length() - 4), null, null, null);
+                                    GPlayer player = new GPlayer(fff.getName().substring(0, fff.getName().length() - 4), null, null, null, 0);
 
                                     Utils.tryTo(printStackTrace, () -> player.setLastUuid(Objects.requireNonNull(pc.getLastUuid()), false));
                                     Utils.tryTo(printStackTrace, () -> player.setTeam(Objects.requireNonNull(pc.getTeam()), false));
@@ -197,6 +197,7 @@ public class GManager {
                                     Utils.tryTo(printStackTrace, () -> player.setPersonalPermissions(Objects.requireNonNull(pc.getPermissions()), false));
                                     Utils.tryTo(printStackTrace, () -> player.setWaitingItems(Objects.requireNonNull(pc.getWaitingItems()), false));
                                     Utils.tryTo(printStackTrace, () -> player.setWaitingEffects(Objects.requireNonNull(pc.getWaitingEffects()), false));
+                                    Utils.tryTo(printStackTrace, () -> player.setBonus(Objects.requireNonNull(pc.getBonus()), false));
 
                                     if (!player.getName().equals(""))
                                         manager.getPlayers().add(player);
@@ -228,12 +229,6 @@ public class GManager {
                 .setOptionName("nether", options.getNether().getName(), !soft)
                 .setOptionActivation("nether", options.getNether().getActivationDay(), !soft)
                 .setOptionActivated("nether", options.getNether().isActivated(), !soft)
-                .setOptionName("assaults", options.getAssaults().getName(), !soft)
-                .setOptionActivation("assaults", options.getAssaults().getActivationDay(), !soft)
-                .setOptionActivated("assaults", options.getAssaults().isActivated(), !soft)
-                .setOptionName("end", options.getEnd().getName(), !soft)
-                .setOptionActivation("end", options.getEnd().getActivationDay(), !soft)
-                .setOptionActivated("end", options.getEnd().isActivated(), !soft)
 
                 .setListenerSavingTimeout(listener.getSavingTimeOut(), !soft)
 
@@ -307,6 +302,7 @@ public class GManager {
     private String id;
     /**
      * The state of the game.
+     *
      * @see State
      */
     private State state;
@@ -318,6 +314,7 @@ public class GManager {
     private int day;
     /**
      * The current weather of the game.
+     *
      * @see Weather
      */
     private Weather weather;
@@ -335,12 +332,14 @@ public class GManager {
     /**
      * The current options of the game.<br>
      * Like the pvp, the nether, the assaults, the end.
+     *
      * @see GOptions
      */
     private GOptions options;
     /**
      * The current listener of the game.<br>
      * The control center of the game.
+     *
      * @see GListener
      */
     private GListener listener;
@@ -348,52 +347,61 @@ public class GManager {
     /**
      * The current limits of the game.<br>
      * But I think it's useless. (and it's not working perfectly ^^')
+     *
      * @see Limits
      */
     private Limits limits;
 
     /**
      * The portals.
+     *
      * @see Portal
      */
     private Portal nether, end;
 
     /**
      * The lobby.
+     *
      * @see GZone
      */
     private GZone lobby;
     /**
      * The spawn.
+     *
      * @see GZone
      */
     private GZone spawn;
     /**
      * The OTHER zones.<br>
      * It doesn't include the lobby and the spawn.
+     *
      * @see GZone
      */
     private ArrayList<GZone> zones;
 
     /**
      * ALL the players of the game.
+     *
      * @see GPlayer
      */
     private ArrayList<GPlayer> players;
 
     /**
      * The gods team.
+     *
      * @see GTeam
      */
     private GTeam gods;
     /**
      * The specs team.
+     *
      * @see GTeam
      */
     private GTeam specs;
     /**
      * The OTHER teams (aka Participant Teams).<br>
      * It doesn't include the gods and the specs.
+     *
      * @see GTeam
      */
     private ArrayList<GTeam> teams;
@@ -401,30 +409,35 @@ public class GManager {
     /**
      * The global permissions.<br>
      * It's the default permissions.
+     *
      * @see GPermissions
      */
     private GPermissions global;
     /**
      * The neutral permissions.<br>
      * It's the permissions of the neutral zones (no-zones).
+     *
      * @see GPermissions
      */
     private GPermissions neutral;
     /**
      * The friendly permissions.<br>
      * It's the permissions of the friendly zones (like self base).
+     *
      * @see GPermissions
      */
     private GPermissions friendly;
     /**
      * The hostile permissions.<br>
      * It's the permissions of the hostile zones (like enemy base).
+     *
      * @see GPermissions
      */
     private GPermissions hostile;
     /**
      * The priority permissions.
      * It's the permissions overriding the other permissions.
+     *
      * @see GPermissions
      */
     private GPermissions priority;
@@ -432,6 +445,7 @@ public class GManager {
     /**
      * The pickable locks.<br>
      * (100% Working ! I'm proud of it ! xp)
+     *
      * @see GPickableLocks
      */
     private GPickableLocks pickableLocks;
@@ -740,7 +754,7 @@ public class GManager {
         leggings.setItemMeta(meta);
         boots.setItemMeta(meta);
 
-        p.getInventory().setArmorContents(new ItemStack[]{ boots, leggings, chestplate, helmet });
+        p.getInventory().setArmorContents(new ItemStack[]{boots, leggings, chestplate, helmet});
     }
 
     public void start() {
@@ -748,6 +762,73 @@ public class GManager {
                 "La partie commence dans §c%i%§rs...\n§7Préparez-vous à démarrer votre aventure !",
                 "Bonne chance à tous !\n§7Prêt ?  Partez !", "§a", "§6", "§c§l",
                 "§4§l", "§2§l", () -> {
+
+                    // Role attributions
+                    this.getParticipantsTeams().forEach(team -> {
+                        if (team.getPlayers().size() == 0) {
+                            team.eliminate(true, false, true);
+                            return;
+                        }
+                        List<GPlayer> players = team.getPlayers().stream().filter(p ->
+                                        p.getRoleInfo() == null || p.getRoleInfo().getRoleType() == GRole.Roles.DEFAULT)
+                                .collect(Collectors.toList());
+                        if (players.size() == 0) {
+                            return;
+                        }
+                        GPlayer player = players.get(new Random().nextInt(players.size()));
+                        try {
+                            player.setRoleInfo((GRole.Info) GRole.Roles.KING.getInfoClass().newInstance(), true);
+                            players.remove(player);
+                        } catch (InstantiationException | IllegalAccessException e) {
+                            throw new RuntimeException(e);
+                        }
+                        List<GRole.Roles> roles = new ArrayList<>(Arrays.asList(GRole.Roles.values()));
+                        roles.remove(GRole.Roles.KING);
+                        if (roles.size() > 1) {
+                            roles.remove(GRole.Roles.DEFAULT);
+                        }
+                        Collections.shuffle(roles);
+                        players.forEach(p -> {
+                            try {
+                                GRole.Roles role = roles.get(0);
+                                p.setRoleInfo((GRole.Info) role.getInfoClass().newInstance(), true);
+                                roles.add(role);
+                                roles.remove(0);
+                            } catch (InstantiationException | IllegalAccessException e) {
+                                throw new RuntimeException(e);
+                            }
+                        });
+                    });
+                    /*for (GRole.Roles role : GRole.Roles.values()) {
+                        if (role.getRole().getDaysRunnables().containsKey(this.getDay())) {
+                            role.getRole().getDaysRunnables().get(this.getDay()).runTask(Main.instance,
+                                    this.getPlayers().stream().filter(p ->
+                                                    p.getRoleInfo() != null && p.getRoleInfo().getRoleType() == role)
+                                            .collect(Collectors.toList()));
+                        }
+                    }*/
+                    String msg = "§6§lLes rois de la partie sont : §r";
+                    for (GPlayer p : this.getPlayers()) {
+                        if (p.getRoleInfo() != null && p.getRoleInfo().getRoleType() == GRole.Roles.KING) {
+                            msg += "\n  §e- !" + p.getName();
+                        }
+                    }
+                    Broadcast.log(msg);
+                    this.getPlayers()//.stream().map(GPlayer::getPlayer).filter(Objects::nonNull)
+                            .forEach(p -> new BukkitRunnable() {
+                                @Override
+                                public void run() {
+                                    Player pl = p.getPlayer();
+                                    if (pl != null) {
+                                        p.addWaitingEffect(true, new PotionEffect(PotionEffectType.REGENERATION, 100, 3, false, false),
+                                                new PotionEffect(PotionEffectType.SATURATION, 100, 255, false, false),
+                                                new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, 100, 255, false, false));
+                                        pl.sendMessage(Main.PREFIX + "§aVous êtes §6§n" + p.getRoleInfo().getRoleType().getRole().getName() + "§a !");
+                                        pl.sendMessage("  §e" + p.getRoleInfo().getRoleType().getRole().getDescription());
+                                        pl.sendMessage("§aBonne chance !");
+                                    }
+                                }
+                            }.runTaskLater(Main.instance, 1));
                     getPlayers().forEach(p -> {
                         if (p.getPlayer() != null) {
                             p.getPlayer().setHealth(p.getPlayer().getMaxHealth());
@@ -1082,12 +1163,6 @@ public class GManager {
                 .setOptionName("nether", options.getNether().getName(), true)
                 .setOptionActivation("nether", options.getNether().getActivationDay(), true)
                 .setOptionActivated("nether", options.getNether().isActivated(), true)
-                .setOptionName("assaults", options.getAssaults().getName(), true)
-                .setOptionActivation("assaults", options.getAssaults().getActivationDay(), true)
-                .setOptionActivated("assaults", options.getAssaults().isActivated(), true)
-                .setOptionName("end", options.getEnd().getName(), true)
-                .setOptionActivation("end", options.getEnd().getActivationDay(), true)
-                .setOptionActivated("end", options.getEnd().isActivated(), true)
 
                 .save();
     }
@@ -1273,7 +1348,6 @@ public class GManager {
      *
      * @param name   The name of the player to get.
      * @param create If true, the player will be created if it doesn't exist.
-     *
      * @return A {@link GPlayer} object
      */
     public GPlayer getPlayer(@Nonnull String name, boolean create) {
@@ -1288,7 +1362,7 @@ public class GManager {
              *     if (i == null)
              *         throw new FKException.PlayerDoesNotExistException(name);
              */
-            GPlayer player = new GPlayer(name, null, null, null);
+            GPlayer player = new GPlayer(name, null, null, null, 0);
             if (Bukkit.getPlayerExact(name) != null)
                 player.setLastUuid(Bukkit.getPlayerExact(name).getUniqueId(), false);
             players.add(player);

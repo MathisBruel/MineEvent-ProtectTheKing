@@ -752,7 +752,7 @@ public class Config {
     public static class Player extends Config {
         public static final String LAST_UUID = "last-uuid", TEAM = "team", ROLE_INFO = "role-info", COMPASS = "compass",
                 STATS = "stats", PERMISSIONS = "permissions", WAITING_ITEMS = "waiting.items",
-                WAITING_EFFECTS = "waiting.effects", INVENTORIES = "inventories";
+                WAITING_EFFECTS = "waiting.effects", INVENTORIES = "inventories", BONUS = "bonus";
 
         public Player(@Nonnull String path) {
             super(path, true);
@@ -894,6 +894,15 @@ public class Config {
         public Player setInventories(List<Utils.SavedInventory> inventories, boolean force) {
             super.set(INVENTORIES, inventories.stream().map(Utils.SavedInventory::toMap).collect(Collectors.toList()), force);
             return this;
+        }
+
+        public Player setBonus(int bonus, boolean force) {
+            super.set(BONUS, bonus, force);
+            return this;
+        }
+
+        public int getBonus() {
+            return super.getInt(BONUS);
         }
     }
 

@@ -40,6 +40,8 @@ public class GPlayer {
                 .setPermissions(personalPermissions, true)
                 .setWaitingItems(waitingItems, true)
                 .setWaitingEffects(waitingEffects, true)
+                .setBonus(bonus, true)
+
 
                 .save();
     }
@@ -99,9 +101,10 @@ public class GPlayer {
 
     private List<ItemStack> waitingItems;
     private List<PotionEffect> waitingEffects;
+    private int bonus;
 
     public GPlayer(@Nullable String name, @Nullable GRole.Info roleInfo,
-                   @Nullable PlayerStats stats, @Nullable GPermissions personalPermissions) {
+                   @Nullable PlayerStats stats, @Nullable GPermissions personalPermissions, int bonus) {
         this.name = name;
         this.lastUuid = null;
 
@@ -116,10 +119,12 @@ public class GPlayer {
 
         this.waitingItems = new ArrayList<>();
         this.waitingEffects = new ArrayList<>();
+
+        this.bonus = bonus;
     }
 
     public GPlayer(String name, UUID lastUuid, String teamId, GRole.Info roleInfo, Compass compass,
-                   PlayerStats stats, GPermissions personalPermissions) {
+                   PlayerStats stats, GPermissions personalPermissions, int bonus) {
         this.name = name;
         this.lastUuid = lastUuid;
 
@@ -134,6 +139,8 @@ public class GPlayer {
 
         this.waitingItems = new ArrayList<>();
         this.waitingEffects = new ArrayList<>();
+
+        this.bonus = bonus;
     }
 
     public Player getPlayer() {
@@ -143,6 +150,8 @@ public class GPlayer {
     public boolean hasPermission(GPermissions.Type permissionType, Location loc) {
         return hasPermission(permissionType, loc, 0);
     }
+
+
 
     public boolean hasPermission(GPermissions.Type permissionType, Location loc, int incrementTeamRadius) {
         if (personalPermissions.getPermission(permissionType) != GPermissions.Definition.DEFAULT)
@@ -580,5 +589,42 @@ public class GPlayer {
                 saveToConfig(getManager().getId(), true);
             getConfig(getManager().getId()).load().setInventories(new ArrayList<>(), true).save();
         }
+    }
+
+    public void setBonus(int bonus, boolean save) {
+        this.bonus = bonus;
+        if (save){
+            if (getManager() != null) {
+                if (!getConfig(getManager().getId()).exists())
+                    saveToConfig(getManager().getId(), true);
+                getConfig(getManager().getId()).load().setBonus(bonus, true).save();
+            }
+        }
+    }
+
+    public void addBonus(int bonus, boolean save) {
+        this.bonus += bonus;
+        if (save){
+            if (getManager() != null) {
+                if (!getConfig(getManager().getId()).exists())
+                    saveToConfig(getManager().getId(), true);
+                getConfig(getManager().getId()).load().setBonus(this.bonus, true).save();
+            }
+        }
+    }
+
+    public void removeBonus(int bonus, boolean save) {
+        this.bonus -= bonus;
+        if (save){
+            if (getManager() != null) {
+                if (!getConfig(getManager().getId()).exists())
+                    saveToConfig(getManager().getId(), true);
+                getConfig(getManager().getId()).load().setBonus(this.bonus, true).save();
+            }
+        }
+    }
+
+    public int getBonus() {
+        return bonus;
     }
 }

@@ -24,7 +24,8 @@ import java.util.stream.Collectors;
 public class GCPlayers {
     public static final String syntaxe = "/" + Main.CMD + " players [help | list | <player> ... | page <page>]",
             syntaxe_players = "/" + Main.CMD + " players <player> [info | init | team | teams [<page>] | role | roles [<page>] | inv ...]",
-            syntaxe_players_inv = "/" + Main.CMD + " players <player> inv [list | <id>[:<idx>] [del | save <clear?> | load (<delete?> <players...> | gui [<delete?> (<players,...(ns)>|.) [<page>]])]]";
+            syntaxe_players_inv = "/" + Main.CMD + " players <player> inv [list | <id>[:<idx>] [del | save <clear?> | load (<delete?> <players...> | gui [<delete?> (<players,...(ns)>|.) [<page>]])]]",
+            syntaxe_players_hearth = "/" + Main.CMD + " players <player> hearth [set <hearth> | add <hearth> | remove <hearth> | clear]";
 
     public static boolean onCommand(CommandSender sender, Command command, String msg, String[] args) {
         CmdUtils u = new CmdUtils(sender, command, msg, args, syntaxe);
@@ -58,6 +59,58 @@ public class GCPlayers {
                 } catch (NumberFormatException e) {
                     u.err(CmdUtils.err_number_format + " (" + args[2] + ")");
                 }
+        }else if(args[1].equalsIgnoreCase("hearth")){
+            if(args.length == 2)
+                u.synt();
+            else{
+                u.setSyntaxe(syntaxe_players_hearth);
+                GPlayer gp = GManager.getCurrentGame().getPlayer(args[2], false);
+                Player p = gp == null || gp.getPlayer() == null ? Bukkit.getPlayerExact(args[2]) : gp.getPlayer();
+                if(p == null)
+                    u.err("Le joueur §f" + args[2] + "§r n'est pas connecté");
+                else if(args.length == 3)
+                    u.err("Vous devez spécifier une action");
+                else if(args[3].equalsIgnoreCase("set")){
+                    if(args.length == 4)
+                        u.err("Vous devez spécifier un nombre");
+                    else{
+                        try{
+                            gp.getRoleInfo().setHealthModifier(Double.parseDouble(args[4]) * 2);
+                            u.succ("La vie du joueur §f" + p.getName() + "§r a été définie à §c" + args[4]);
+                        }catch (NumberFormatException e){
+                            u.err(CmdUtils.err_number_format + " (" + args[4] + ")");
+                        }
+                    }
+                }else if(args[3].equalsIgnoreCase("add")){
+                    if(args.length == 4)
+                        u.err("Vous devez spécifier un nombre");
+                    else{
+                        try{
+                            gp.getRoleInfo().setHealthModifier(p.getHealth() + Double.parseDouble(args[4]) * 2);
+                            u.succ("La vie du joueur §f" + p.getName() + "§r a été ajoutée de §c" + args[4]);
+                        }catch (NumberFormatException e){
+                            u.err(CmdUtils.err_number_format + " (" + args[4] + ")");
+                        }
+                    }
+                }else if(args[3].equalsIgnoreCase("remove")){
+                    if(args.length == 4)
+                        u.err("Vous devez spécifier un nombre");
+                    else{
+                        try{
+                            gp.getRoleInfo().setHealthModifier(p.getHealth() - Double.parseDouble(args[4]) * 2);
+                            u.succ("La vie du joueur §f" + p.getName() + "§r a été retirée de §c" + args[4]);
+                        }catch (NumberFormatException e){
+                            u.err(CmdUtils.err_number_format + " (" + args[4] + ")");
+                        }
+                    }
+                }else if(args[3].equalsIgnoreCase("clear")){
+                    gp.getRoleInfo().setHealthModifier(0);
+                    gp.saveRoleInfo();
+                    u.succ("La vie du joueur §f" + p.getName() + "§r a été définie à §c0");
+                }else
+                    u.err("Action inconnue : §f" + args[3]);
+            }
+
         } else {
             u.setSyntaxe(syntaxe_players);
             GPlayer gp = GManager.getCurrentGame().getPlayer(args[1], false);

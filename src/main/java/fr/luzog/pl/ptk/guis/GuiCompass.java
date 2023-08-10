@@ -100,22 +100,22 @@ public class GuiCompass {
                 getMainItem("Clic pour rafraîchir", navigationBaseCommand + " " + page),
                 getNothingItem(),
                 navigationBaseCommand, page, new ArrayList<ItemStack>() {{
-                    add(getCompassItem(new ItemStack(Material.GOLD_BLOCK), "§6Lobby", "lobby",
+                    /*add(getCompassItem(new ItemStack(Material.GOLD_BLOCK), "§6Lobby", "lobby",
                             from, GManager.getCurrentGame().getLobby().getSpawn(), true, true, GZone.LOBBY_RADIUS));
                     add(getCompassItem(new ItemStack(Material.REDSTONE_BLOCK), "§4Spawn", "spawn",
-                            from, GManager.getCurrentGame().getSpawn().getSpawn(), true, true, GZone.SPAWN_RADIUS));
+                            from, GManager.getCurrentGame().getSpawn().getSpawn(), true, true, GZone.SPAWN_RADIUS));*/
                     addAll(GManager.getCurrentGame().getParticipantsTeams().stream().map(t ->
                             getCompassItem(GManager.getBanner(t.getColor()), t.getColor() + t.getName(),
                                     "team " + t.getId(), from, t.getSpawn(), true,
                                     false, GTeam.TEAM_RADIUS)).collect(Collectors.toList()));
-                    add(getCompassItem(new ItemStack(Material.OBSIDIAN), "§bPortails du Nether", "nether",
+                    /*add(getCompassItem(new ItemStack(Material.OBSIDIAN), "§bPortails du Nether", "nether",
                             from, GManager.getCurrentGame().getNether().getOverSpawn(), true, false, Portal.RADIUS));
                     add(getCompassItem(new ItemStack(Material.ENDER_PORTAL_FRAME), "§5Portails de l'End", "end",
-                            from, GManager.getCurrentGame().getEnd().getOverSpawn(), true, false, Portal.RADIUS));
-                    addAll(GManager.getCurrentGame().getNormalZones().stream().map(z -> getCompassItem(
+                            from, GManager.getCurrentGame().getEnd().getOverSpawn(), true, false, Portal.RADIUS));*/
+                    /*addAll(GManager.getCurrentGame().getNormalZones().stream().map(z -> getCompassItem(
                             new ItemStack(Material.LONG_GRASS, 1, (short) 2), "§2" + z.getId(),
                             "zone " + z.getId(), from, z.getSpawn(), true, false, GZone.ZONE_RADIUS))
-                            .collect(Collectors.toList()));
+                            .collect(Collectors.toList()));*/
                     addAll(GManager.getCurrentGame().getPickableLocks().getPickableLocks().stream()
                             .filter(l -> l.getLocation() != null && l.isPickable() && !l.isPicked())
                             .map(l ->

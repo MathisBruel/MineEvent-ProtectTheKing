@@ -33,17 +33,14 @@ public class GRArtificier extends GRole {
                 + "et représente donc un vrai atout.");
         super.setBase(Heads.HEAD_CREEPER_WITH_TNT.getSkull());
         super.removeMaterialLimit(Material.TNT);
-        super.setDaysRunnable(2, (players) -> {
+
+        super.setDaysRunnable(1, (players) -> {
             players.forEach((player) -> {
-                ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
-                EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();
-                meta.addStoredEnchant(Enchantment.FIRE_ASPECT, 1, true);
-                book.setItemMeta(meta);
                 ItemStack flintAndSteel = new ItemStack(Material.FLINT_AND_STEEL);
                 flintAndSteel.addEnchantment(Enchantment.DURABILITY, 3);
                 flintAndSteel = new CustomNBT(flintAndSteel).set(GRole.ALLOWED_ITEM_TAG, true).build();
-                player.addWaitingItem(true, book, flintAndSteel,
-                        new ItemStack(Material.LAVA_BUCKET), new ItemStack(Material.LAVA_BUCKET));
+                player.addWaitingItem(true, flintAndSteel,
+                        new ItemStack(Material.LAVA_BUCKET), new ItemStack(Material.LAVA_BUCKET), new ItemStack(Material.TNT, 2));
             });
         });
         super.setAbility1(Items.builder(Material.TNT)

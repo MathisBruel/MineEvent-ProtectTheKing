@@ -41,7 +41,6 @@ public class BlockBreakHandler {
             e.setCancelled(true);
             return;
         }
-
         if (!gp.hasPermission(Events.specialMat.contains(e.getBlock().getType()) ?
                         GPermissions.Type.BREAKSPE : GPermissions.Type.BREAK,
                 Utils.normalize(e.getBlock().getLocation()), 10)) {
@@ -65,12 +64,27 @@ public class BlockBreakHandler {
         if (gp.getTeam() != null)
             gp.getManager().getParticipantsTeams().forEach(t -> {
                 if (t.getBreakBonusLocation() != null && t.getBreakBonusLocation().toVector()
-                        .equals(e.getBlock().getLocation().toVector())) {
+                        .equals(e.getBlock().getLocation().toVector()) && !t.isBreakBonusClaimed()) {
+                    if(gp.getTeam().getBreakBonusLocation().equals(e.getBlock().getLocation())){
+                        e.setCancelled(true);
+                        e.getPlayer().sendMessage(Main.PREFIX + "§cVous ne pouvez pas casser le bonus de votre équipe.");
+                        return;
+                    }
+                    if(!gp.getManager().getOptions().getAssaults().isActivated()){
+                        e.setCancelled(true);
+                        e.getPlayer().sendMessage(Main.PREFIX + "§cVous ne pouvez pas casser le bonus avant l'activation des pillages.");
+                        return;
+                    }
                     Broadcast.succ(gp.getDisplayName() + "§f de l'équipe §f" + gp.getTeam().getName()
                             + "§r a récupéré le bonus §6doré§r de l'équipe §f" + t.getName() + "§r !");
                     gp.getTeam().getPlayers().forEach(p -> {
-                        p.addWaitingEffect(true, new PotionEffect(PotionEffectType.REGENERATION, 100, 2),
-                                new PotionEffect(PotionEffectType.ABSORPTION, 1000000, 4, false, false));
+                        /*p.addWaitingEffect(true, new PotionEffect(PotionEffectType.REGENERATION, 100, 2),
+                                new PotionEffect(PotionEffectType.ABSORPTION, 1000000, 4, false, false));*/
+                        // add 2 hearts
+                        p.getPlayer().setMaxHealth(e.getPlayer().getMaxHealth() + 2);
+                        p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, 1));
+                        p.addBonus(1, true);
+
                     });
                     t.setBreakBonusClaimed(true, true);
                 }

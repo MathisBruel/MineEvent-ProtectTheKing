@@ -7,9 +7,7 @@ import fr.luzog.pl.ptk.game.GTeam;
 import fr.luzog.pl.ptk.game.role.*;
 import fr.luzog.pl.ptk.utils.Broadcast;
 import fr.luzog.pl.ptk.utils.Utils;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
@@ -162,16 +160,19 @@ public class EntityDamageHandler {
                 }
                 Broadcast.mess(gp.getDisplayName() + "§c "
                         + m.get(new Random().nextInt(m.size())).replace("§r", "§c"));
+                if (new Random().nextBoolean()) {
+                    Broadcast.mess("§cIl est " + gp.getRoleInfo().getRoleType().getRole().getName() + "§c.");
+                }
                 e.setCancelled(true);
                 p.setHealth(p.getMaxHealth());
                 p.setFoodLevel(20);
                 p.setSaturation(20f);
-                p.setFallDistance(0);
-                p.setFireTicks(0);
                 ((ExperienceOrb) p.getWorld().spawnEntity(p.getLocation(), EntityType.EXPERIENCE_ORB))
                         .setExperience((int) (Utils.lvlToExp(p.getLevel() + p.getExp()) * 0.75));
                 p.setLevel(0);
                 p.setExp(0);
+                p.setFallDistance(0);
+                p.setFireTicks(0);
                 p.getActivePotionEffects().forEach(potionEffect -> p.removePotionEffect(potionEffect.getType()));
                 new ArrayList<ItemStack>() {{
                     addAll(Arrays.asList(p.getInventory().getContents()));
@@ -202,7 +203,7 @@ public class EntityDamageHandler {
                         // Respawn
                         gp.setTeam(gt.getId(), false);
                         if (gp.getRoleInfo() instanceof GRSquire.Info) {
-                            ((GRSquire) GRole.Roles.SQUIRE.getRole()).onDeath(gp);
+                            //((GRSquire) GRole.Roles.SQUIRE.getRole()).onDeath(gp);
                         }
                     } else {
                         // Eliminate
@@ -230,6 +231,16 @@ public class EntityDamageHandler {
                     }
                 }
 
+                if (Bukkit.getWorld("world") != null && Bukkit.getWorld("world").getWorldBorder() != null && respawn != null && gt != null) {
+                    // si respawn est hors de la bordure
+                    System.out.println("respawn = " + respawn);
+                    if (isLocationOutsideBorder(respawn, Bukkit.getWorld("world").getWorldBorder())) {
+                        // respawn = une position aléatoire autour de la bordure
+                        respawn = getNearestInsideLocation(gt.getSpawn(), Bukkit.getWorld("world").getWorldBorder());
+                    }
+
+                }
+
                 if (respawn == null) {
                     if (gp.getManager().getSpawn() != null) {
                         respawn = gp.getManager().getSpawn().getSpawn();
@@ -243,6 +254,8 @@ public class EntityDamageHandler {
                 }
 
                 p.teleport(respawn);
+                p.setFallDistance(0);
+                p.setFireTicks(0);
             }
         } else if (entity.getHealth() - e.getFinalDamage() <= 0)
             new BukkitRunnable() {
@@ -273,4 +286,51 @@ public class EntityDamageHandler {
             }.runTask(Main.instance);
     }
 
+    public static boolean isLocationOutsideBorder(Location location, WorldBorder worldBorder) {
+        double x = location.getX();
+        double z = location.getZ();
+
+        double borderX = worldBorder.getCenter().getX();
+        double borderZ = worldBorder.getCenter().getZ();
+        double borderSize = worldBorder.getSize() / 2.0;
+
+        return Math.abs(x - borderX) > borderSize || Math.abs(z - borderZ) > borderSize;
+    }
+
+    public static Location getNearestInsideLocation(Location initialLocation, WorldBorder worldBorder) {
+        if(worldBorder.getSize() <= 30){
+            return worldBorder.getCenter();
+        }
+        World world = initialLocation.getWorld();
+        double x = initialLocation.getX();
+        double z = initialLocation.getZ();
+
+        double borderX = worldBorder.getCenter().getX();
+        double borderZ = worldBorder.getCenter().getZ();
+        double borderSize = worldBorder.getSize() / 2.0;
+
+        double nearestX = clamp(x, borderX - borderSize, borderX + borderSize);
+        double nearestZ = clamp(z, borderZ - borderSize, borderZ + borderSize);
+
+        Location nearestInsideLocation = new Location(world, nearestX, 0, nearestZ);
+
+        // Ajouter 15 blocs en direction du centre de la WorldBorder
+        double directionX = borderX - nearestX;
+        double directionZ = borderZ - nearestZ;
+        double distanceToCenter = Math.sqrt(directionX * directionX + directionZ * directionZ);
+        double factor = 30.0 / distanceToCenter;
+        double adjustedX = nearestX + (directionX * factor);
+        double adjustedZ = nearestZ + (directionZ * factor);
+        nearestInsideLocation.setX(adjustedX);
+        nearestInsideLocation.setZ(adjustedZ);
+
+        // Trouver la hauteur du sol à la position la plus proche à l'intérieur de la bordure
+        nearestInsideLocation.setY(world.getHighestBlockYAt(nearestInsideLocation));
+
+        return nearestInsideLocation;
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
+    }
 }

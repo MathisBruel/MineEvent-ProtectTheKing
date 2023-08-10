@@ -1,13 +1,11 @@
 package fr.luzog.pl.ptk.game;
 
+import com.nametagedit.plugin.NametagEdit;
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.commands.Admin.Vanish;
 import fr.luzog.pl.ptk.commands.Other.Ad;
 import fr.luzog.pl.ptk.game.role.GRole;
-import fr.luzog.pl.ptk.utils.Broadcast;
-import fr.luzog.pl.ptk.utils.Color;
-import fr.luzog.pl.ptk.utils.SpecialChars;
-import fr.luzog.pl.ptk.utils.Utils;
+import fr.luzog.pl.ptk.utils.*;
 import net.minecraft.server.v1_8_R3.ChatComponentText;
 import net.minecraft.server.v1_8_R3.PacketPlayOutChat;
 import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerListHeaderFooter;
@@ -104,7 +102,7 @@ public class GListener {
                         manager.saveManager(false);
                         manager.getPlayers().stream().map(GPlayer::getPersonalListener)
                                 .filter(Objects::nonNull).forEach(PersonalListener::refreshEasterEgg);
-                        if (manager.getDay() == 2) {
+                        if (manager.getDay() == 1) {/*
                             // Role attributions
                             manager.getParticipantsTeams().forEach(team -> {
                                 if (team.getPlayers().size() == 0) {
@@ -155,21 +153,14 @@ public class GListener {
                                                 pl.sendMessage("§aBonne chance !");
                                             }
                                         }
-                                    }.runTaskLater(Main.instance, 1));
+                                    }.runTaskLater(Main.instance, 1));*/
                         }
                         for (GPickableLocks.Lock lock : manager.getPickableLocks().getPickableLocks()) {
                             if (lock.getLevel() == manager.getDay()) {
                                 lock.broadcast();
                             }
                         }
-                        for (GRole.Roles role : GRole.Roles.values()) {
-                            if (role.getRole().getDaysRunnables().containsKey(manager.getDay())) {
-                                role.getRole().getDaysRunnables().get(manager.getDay()).runTask(Main.instance,
-                                        manager.getPlayers().stream().filter(p ->
-                                                        p.getRoleInfo() != null && p.getRoleInfo().getRoleType() == role)
-                                                .collect(Collectors.toList()));
-                            }
-                        }
+
                     } else if (manager.getTime() >= 24000 - 100 && manager.getTime() % 20 == 0) {
                         Broadcast.log("Nouvelle journée dans !" + ((24000 - manager.getTime()) / 20) + " !secondes§r...");
                     } else if (manager.getTime() == 24000 - 200) {
@@ -213,10 +204,15 @@ public class GListener {
                         gPlayer.getPersonalListener().setScoreLines();
                         gPlayer.getPersonalListener().updateScoreLines();
                     }
-
+                    GRole role = gPlayer.getRoleInfo().getRoleType().getRole();
                     String displayName = gPlayer.getDisplayName();
-
+                    String k = "";
+                    if (role == GRole.Roles.KING.getRole()) {
+                        displayName = displayName + " §6§l♔";
+                        k = "§6§l♔ ";
+                    }
                     p.setDisplayName(displayName);
+                    NametagEdit.getApi().setNametag(p, gPlayer.getTeam().getPrefix()+ " " + k + gPlayer.getTeam().getColor(), "");
 
                     if (gPlayer.getTeam() == null)
                         displayName = "§8§l[§4" + SpecialChars.ATOM + "§8§l]§8 » " + displayName;
@@ -232,25 +228,36 @@ public class GListener {
                     if (!p.getScoreboard().equals(gPlayer.getPersonalListener().getScoreboard()))
                         p.setScoreboard(gPlayer.getPersonalListener().getScoreboard());
                     ((CraftPlayer) p).getHandle().playerConnection.sendPacket(getTHF(p));
+/*
+                    ArrayList<Player> playersSort = new ArrayList<>();
+                    GManager.getCurrentGame().getTeams().forEach(team -> {
+                        team.getPlayers().forEach(player -> {
+                            if (player.getPlayer() != null && Bukkit.getServer().getOnlinePlayers().contains(player.getPlayer()))
+                                playersSort.add(player.getPlayer());
+                        });
+                    });
+                    TablistSorter.sortTablist(playersSort);*/
 
 //                  String directionalArrow = "§6" + new DecimalFormat("0.0").format(p.getLocation().distance(new Location(p.getWorld(), -256.5, p.getLocation().getY(), -143.5)))
 //                          + "m §e" + getOrientationChar(p.getLocation().getYaw(), p.getLocation().getX(), p.getLocation().getZ(), -256.5, -143.5);
                     long waitingAds;
                     try {
-                        if (gPlayer.getCompass() != null && gPlayer.getCompass().getLocation() != null)
+                        if (gPlayer.getCompass() != null && gPlayer.getCompass().getLocation() != null) {
+                            boolean sameWorld = p.getLocation().getWorld() == null
+                                    || gPlayer.getCompass().getLocation().getWorld().getUID().equals(p.getLocation().getWorld().getUID());
                             ((CraftPlayer) p).getHandle().playerConnection.sendPacket(
                                     new PacketPlayOutChat(new ChatComponentText(
                                             (gPlayer.getCompass().getName() == null ? "§cnull" : "§6" + gPlayer.getCompass().getName())
                                                     + "  §7-  §6" + Utils.safeDistance(p.getLocation(),
                                                     gPlayer.getCompass().getLocation(), true, 1,
                                                     gPlayer.getCompass().getRadius())
-                                                    + "m  §e" + getOrientationChar(p.getLocation().getYaw(),
+                                                    + "m  " + (sameWorld ? "§e" + getOrientationChar(p.getLocation().getYaw(),
                                                     p.getLocation().getX(), p.getLocation().getZ(),
                                                     gPlayer.getCompass().getLocation().getX(),
                                                     gPlayer.getCompass().getLocation().getZ(),
-                                                    gPlayer.getCompass().getRadius())
+                                                    gPlayer.getCompass().getRadius()) : "§c۞")
                                     ), (byte) 2));
-                        else if (gPlayer.getTeam() != null && gPlayer.getTeam().getId().equals(GTeam.GODS_ID)
+                        } else if (gPlayer.getTeam() != null && gPlayer.getTeam().getId().equals(GTeam.GODS_ID)
                                 && (waitingAds = Ad.ads.stream().filter(a -> a.getState() == WAITING).count()) > 0)
                             ((CraftPlayer) p).getHandle().playerConnection.sendPacket(
                                     new PacketPlayOutChat(new ChatComponentText(
@@ -278,7 +285,7 @@ public class GListener {
     public PacketPlayOutPlayerListHeaderFooter getTHF(Player p) {
         GPlayer fp = manager.getPlayer(p.getName(), false);
         List<String> h = new ArrayList<>(), f = new ArrayList<>();
-        h.add("§c======= §9§l-=[ §2§l" + Main.SEASON + " §9§l]=- §c=======");
+        h.add("§c======= §9§l-=[ §6§l" + Main.SEASON + " §9§l]=- §c=======");
         h.add(" ");
         if (Main.ORGA != null && !Main.ORGA.isEmpty())
             h.add("§9Organisateurs : §f" + String.join("§9, §f", Main.ORGA));
@@ -315,6 +322,41 @@ public class GListener {
             System.out.print(Color.RED);
             e.printStackTrace();
             System.out.println(Color.RESET);
+        }
+        f.add(" ");
+
+        String formatted2;
+        //fleche directionnelle vers le roi de la team
+        GPlayer king;
+        if (fp.getTeam().getKings().size() >= 1) {
+            king = fp.getTeam().getKings().get(0);
+        } else {
+            king = null;
+        }
+        if (king == null) {
+            f.add("§6Roi §7- §cEliminé");
+        } else {
+            if (king.getPlayer() != null && king.getPlayer().isOnline()) {
+                if (king.getPlayer() == fp.getPlayer()) {
+                    f.add("§6Roi §7- §cVous êtes le roi");
+                } else {
+                    try {
+                        f.add("§6Roi §7- " + king.getDisplayName() + "§7 - §6" + (formatted2 = Utils.safeDistance(p.getLocation(),
+                                king.getPlayer().getLocation(), false, 1,
+                                GTeam.TEAM_RADIUS)) + "§e " + (formatted2.toLowerCase().contains("x") ?
+                                getOrientationChar(0, 0, 0, 0, 0, 0)
+                                : getOrientationChar(p.getLocation().getYaw(), p.getLocation().getX(), p.getLocation().getZ(),
+                                king.getPlayer().getLocation().getX(), king.getPlayer().getLocation().getZ(), GTeam.TEAM_RADIUS)));
+                    } catch (Exception e) {
+                        f.add("§cErreur...");
+                        System.out.print(Color.RED);
+                        e.printStackTrace();
+                        System.out.println(Color.RESET);
+                    }
+                }
+            } else {
+                f.add("§6Roi §7- §cDéconnecté");
+            }
         }
         f.add(" ");
 //        Note : 100% Working Code
@@ -380,7 +422,7 @@ public class GListener {
                     color = "§7⁼";
                 }
             }
-            f.add("§8Kills : §b" + fp.getStats().getKills() + "§7/§c" + fp.getStats().getDeaths()
+            f.add("§8K§7/§8D : §b" + fp.getStats().getKills() + "§7/§c" + fp.getStats().getDeaths()
                     + " §7- §8Ratio : " + color + (ratio == Double.POSITIVE_INFINITY ? "∞"
                     : new DecimalFormat("0.00").format(ratio)));
         }
@@ -575,7 +617,7 @@ public class GListener {
         }
 
         public void setScoreLines() {
-            int len = Math.min(Main.SEASON.length(), 20);
+            int len = Math.min(Main.SEASON.length(), 30);
             // >>  +w for w ticks of offset, /x for 1 page = x ticks, %y for y pages
 //            int page = (int) (gPlayer.getManager().getTime() / (20 * 3.5)) % 3;
             int page = (int) (Math.abs(gPlayer.getManager().getTime() - 5) / (5 * len)) % 3;
@@ -586,9 +628,9 @@ public class GListener {
                 l.put("§8Jour : §3" + gPlayer.getManager().getDay(), 10);
                 l.put("§8Heure : §3" + gPlayer.getManager().getFormattedTime(), 9);
                 l.put("§r§r", 8);
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < 3; i++) {
                     GOptions.GOption o = new GOptions.GOption[]{gPlayer.getManager().getOptions().getPvp(), gPlayer.getManager().getOptions().getNether(),
-                            gPlayer.getManager().getOptions().getAssaults(), gPlayer.getManager().getOptions().getEnd()}[i];
+                            gPlayer.getManager().getOptions().getAssaults()}[i];
                     l.put("§a" + o.getName() + "§a : " + (o.isActivated() ? y : n
                             + (o.getActivationDay() < 0 ? "" : "§7§o (J" + o.getActivationDay() + ")")), -i + 7);
                 }

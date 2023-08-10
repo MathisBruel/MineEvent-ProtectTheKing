@@ -425,7 +425,8 @@ public class GPickableLocks {
                     return;
                 }
 
-                p.sendMessage("§aVous essayez de crocheter un coffre !\n§a  >  Id : §b" + l.getId() + "§a   |   Niveau : §f" + l.getLevel());
+                //p.sendMessage("§aVous essayez de crocheter un coffre !\n§a  >  Id : §b" + l.getId() + "§a   |   Niveau : §f" + l.getLevel());
+                Broadcast.log("§a" + p.getName() + " commence à crocheter un coffre !\n§a  >  Id : §b" + l.getId() + "§a   |   Niveau : §f" + l.getLevel());
                 l.setPicker(p.getName());
                 pickableLocks.pickALock(p.getName(), l.getId());
             }

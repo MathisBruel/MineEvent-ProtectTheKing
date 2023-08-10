@@ -41,7 +41,7 @@ public class PlayerJoinQuitHandler {
             if (gPlayer.getTeam() != null)
                 gPlayer.getTeam().updatePlayers();
         }
-
+/*
         if (GManager.getCurrentGame() != null) {
             GPlayer gPlayer = GManager.getCurrentGame().getPlayer(e.getPlayer().getName(), false);
             if (gPlayer != null) {
@@ -55,7 +55,7 @@ public class PlayerJoinQuitHandler {
                 gPlayer.getPlayer().updateInventory();
             }
         }
-
+*/
         if (!e.getPlayer().hasPlayedBefore() && GManager.getCurrentGame() != null)
             if (GManager.getCurrentGame().getState() == GManager.State.RUNNING
                     || GManager.getCurrentGame().getState() == GManager.State.PAUSED) {
@@ -84,7 +84,7 @@ public class PlayerJoinQuitHandler {
 
         ArrayList<GPlayer> gPlayers = GManager.getGlobalPlayer(e.getPlayer().getName());
 
-        if (GManager.getCurrentGame() != null) {
+        /*if (GManager.getCurrentGame() != null) {
             GPlayer gPlayer = GManager.getCurrentGame().getPlayer(e.getPlayer().getName(), false);
             if (gPlayer != null) {
                 gPlayer.saveInventory(connexionInventory, null, Main.SYS_PREFIX, gPlayer.getPlayer().getInventory());
@@ -106,7 +106,7 @@ public class PlayerJoinQuitHandler {
                     }
                 }
             }
-        }
+        }*/
 
         String displayName = gPlayers.isEmpty() ? e.getPlayer().getName()
                 : gPlayers.size() > 1 ? gPlayers.stream().map(GPlayer::getDisplayName).collect(Collectors.joining("§r"))

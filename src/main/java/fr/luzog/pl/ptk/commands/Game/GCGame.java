@@ -2,7 +2,10 @@ package fr.luzog.pl.ptk.commands.Game;
 
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.GManager;
+import fr.luzog.pl.ptk.game.GPlayer;
+import fr.luzog.pl.ptk.game.role.GRole;
 import fr.luzog.pl.ptk.guis.GuiGlobal;
+import fr.luzog.pl.ptk.utils.Broadcast;
 import fr.luzog.pl.ptk.utils.CmdUtils;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -96,8 +99,27 @@ public class GCGame {
                 GManager.getCurrentGame().start();
             else
                 u.err(err_no_game_running);
-
-        else if (args[1].equalsIgnoreCase("end"))
+        else if (args[1].equalsIgnoreCase("kits")) {
+            GManager manager = GManager.getCurrentGame();
+            for (GRole.Roles role : GRole.Roles.values()) {
+                if (role.getRole().getDaysRunnables().containsKey(manager.getDay())) {
+                    role.getRole().getDaysRunnables().get(manager.getDay()).runTask(Main.instance,
+                            manager.getPlayers().stream().filter(p ->
+                                            p.getRoleInfo() != null && p.getRoleInfo().getRoleType() == role)
+                                    .collect(Collectors.toList()));
+                }
+            }
+        } else if(args[1].equalsIgnoreCase("dropcoo")){
+            // drop les coo des rois
+            GManager manager = GManager.getCurrentGame();
+            String msg2 = "§6§lLes coordonnées des rois sont : \n";
+            for (GPlayer p : manager.getPlayers()) {
+                if (p.getRoleInfo() != null && p.getRoleInfo().getRoleType() == GRole.Roles.KING) {
+                    msg2 += p.getPlayer().getName() + " : !" + p.getPlayer().getLocation().getBlockX() + " !" + p.getPlayer().getLocation().getBlockY() + " !" + p.getPlayer().getLocation().getBlockZ() + "\n";
+                }
+            }
+            Broadcast.log(msg2);
+        }else if (args[1].equalsIgnoreCase("end"))
             if (GManager.getCurrentGame() != null)
                 GManager.getCurrentGame().end();
             else

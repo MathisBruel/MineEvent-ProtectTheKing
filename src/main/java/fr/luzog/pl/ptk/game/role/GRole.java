@@ -24,7 +24,7 @@ public class GRole {
         DEFAULT("no-role", generateDefaultRole(), GRole.Info.class),
         KING("king", new GRKing(), GRKing.Info.class),
         KNIGHT("knight", new GRKnight(), GRKnight.Info.class),
-        SQUIRE("squire", new GRSquire(), GRSquire.Info.class),
+        //SQUIRE("squire", new GRSquire(), GRSquire.Info.class),
         WIZZARD("wizzard", new GRWizzard(), GRWizzard.Info.class),
         WITCH("witch", new GRWitch(), GRWitch.Info.class),
         ARCHER("archer", new GRArcher(), GRArcher.Info.class),
@@ -361,7 +361,7 @@ public class GRole {
         if (p != null) {
             double health = roleInfo != null ? roleInfo.getFinalHealth() : this.health;
             if (p.getMaxHealth() != health)
-                p.setMaxHealth(health);
+                p.setMaxHealth(health + gp.getBonus() * 4);
             new BukkitRunnable() {
                 @Override
                 public void run() {

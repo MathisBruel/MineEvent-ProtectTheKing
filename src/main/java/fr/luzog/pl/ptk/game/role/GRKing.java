@@ -29,7 +29,8 @@ public class GRKing extends GRole {
         super.setEnchantLimit(Enchantment.DAMAGE_ALL, 4);
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.NIGHT_VISION, 0, false),
                 new Utils.PermaEffect(PotionEffectType.FIRE_RESISTANCE, 0, false),
-                new Utils.PermaEffect(PotionEffectType.REGENERATION, 0, false));
+                new Utils.PermaEffect(PotionEffectType.DAMAGE_RESISTANCE, 0, false));
+
         super.setAbility1(Items.builder(Material.DIAMOND_CHESTPLATE)
                 .setName("§7Capacité - §6Grâce Divine")
                 .setLore(

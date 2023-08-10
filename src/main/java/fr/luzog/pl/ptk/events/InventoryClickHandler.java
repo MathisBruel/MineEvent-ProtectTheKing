@@ -54,6 +54,7 @@ public class InventoryClickHandler {
                 if (e.getCurrentItem().containsEnchantment(ench) && e.getCurrentItem().getEnchantmentLevel(ench)
                         > GManager.getCurrentGame().getLimits().getEnchantGlobal().get(ench)) {
                     e.setCancelled(true);
+                    e.getWhoClicked().sendMessage(Main.PREFIX + "§cVous ne pouvez pas faire cet enchantement !");
                     return;
                 }
             for (Enchantment ench : GManager.getCurrentGame().getLimits().getEnchantSpe().keySet()) {
@@ -63,6 +64,7 @@ public class InventoryClickHandler {
                             && e.getCurrentItem().getEnchantmentLevel(ench)
                             > GManager.getCurrentGame().getLimits().getEnchantSpe().get(ench).get(mat)) {
                         e.setCancelled(true);
+                        e.getWhoClicked().sendMessage(Main.PREFIX + "§cVous ne pouvez pas faire cet enchantement !");
                         return;
                     }
             }
@@ -79,8 +81,9 @@ public class InventoryClickHandler {
                 CustomNBT nbt = new CustomNBT(e.getCurrentItem());
                 if (nbt.hasKey(Events.closeTag) && nbt.getBoolean(Events.closeTag))
                     e.getWhoClicked().closeInventory();
-                if (nbt.hasKey(Events.cantClickOnTag) && nbt.getBoolean(Events.cantClickOnTag))
+                if (nbt.hasKey(Events.cantClickOnTag) && nbt.getBoolean(Events.cantClickOnTag)) {
                     e.setCancelled(true);
+                }
                 int i = 0;
                 if (e.getClick() == ClickType.LEFT && nbt.hasKey(Events.exeLeftTag) && nbt.getString(Events.exeLeftTag) != null)
                     for (String s : nbt.getString(Events.exeLeftTag).split("\n")) {

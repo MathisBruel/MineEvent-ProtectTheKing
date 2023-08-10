@@ -31,7 +31,7 @@ public class GRGuard extends GRole {
         super("Garde", "Le rôle de garde propose un kit amélioré offrant une bonne résistance dès le début de jeu.");
         super.setBase(Heads.HEAD_LOW_CRACKLED_IRON_GOLEM.getSkull());
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.DAMAGE_RESISTANCE, 0, false));
-        super.setDaysRunnable(2, players -> {
+        super.setDaysRunnable(1, players -> {
             players.forEach(player -> {
                 player.addWaitingItem(true,
                         Items.builder(Material.IRON_HELMET).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),

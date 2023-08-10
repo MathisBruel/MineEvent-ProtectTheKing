@@ -11,9 +11,9 @@ import java.util.List;
 public class GOptions {
 
     private GManager manager;
-    private GOption pvp, nether, assaults, end;
+    private GOption pvp, nether, assaults;
 
-    public GOptions(GOption pvp, GOption nether, GOption assaults, GOption end) {
+    public GOptions(GOption pvp, GOption nether, GOption assaults) {
         this.pvp = pvp.getOptionListener() != null ? pvp : pvp.setOptionListener(new GOptionListener() {
             @Override
             public void onActivate(boolean broadcast) {
@@ -49,42 +49,26 @@ public class GOptions {
             }
         });
         this.assaults = assaults.getOptionListener() != null ? assaults : assaults.setOptionListener(new GOptionListener() {
+
             @Override
             public void onActivate(boolean broadcast) {
                 if (broadcast)
-                    Broadcast.announcement("Les !Assauts sont activés.");
+                    Broadcast.announcement("Les !Pillages sont activés.");
                 manager.getConfig().load().setGlobalPermissions(manager.getGlobal(), true).save();
             }
 
             @Override
             public void onDeactivate(boolean broadcast) {
                 if (broadcast)
-                    Broadcast.warn("Les !Assauts sont désactivés.");
+                    Broadcast.warn("Les !Pillages sont désactivés.");
                 manager.getConfig().load().setGlobalPermissions(manager.getGlobal(), true).save();
-            }
-        });
-        this.end = end.getOptionListener() != null ? end : end.setOptionListener(new GOptionListener() {
-            @Override
-            public void onActivate(boolean broadcast) {
-                if (broadcast)
-                    Broadcast.announcement("Le !" + manager.getEnd().getName() + " est activé.");
-                manager.getEnd().open();
-                manager.saveEnd();
-            }
-
-            @Override
-            public void onDeactivate(boolean broadcast) {
-                if (broadcast)
-                    Broadcast.warn("Le !" + manager.getEnd().getName() + " est désactivé.");
-                manager.getEnd().close();
-                manager.saveEnd();
             }
         });
 
     }
 
     public static GOptions getDefaultOptions() {
-        return new GOptions(GOption.getDefaultOptionPvP(), GOption.getDefaultOptionNether(), GOption.getDefaultOptionAssaults(), GOption.getDefaultOptionEnd());
+        return new GOptions(GOption.getDefaultOptionPvP(), GOption.getDefaultOptionNether(), GOption.getDefaultOptionAssaults());
     }
 
     public static interface GOptionListener {
@@ -124,7 +108,7 @@ public class GOptions {
         }
 
         public static GOption getDefaultOptionAssaults() {
-            return new GOption("assaults", "Assauts", 8, false);
+            return new GOption("assaults", "Pillage", 8, false);
         }
 
         public static GOption getDefaultOptionEnd() {
@@ -197,7 +181,7 @@ public class GOptions {
     }
 
     public List<GOption> getOptions() {
-        return Arrays.asList(pvp, nether, assaults, end);
+        return Arrays.asList(pvp, nether, assaults);
     }
 
     public GManager getManager() {
@@ -232,11 +216,4 @@ public class GOptions {
         this.assaults = assaults;
     }
 
-    public GOption getEnd() {
-        return end;
-    }
-
-    public void setEnd(GOption end) {
-        this.end = end;
-    }
 }

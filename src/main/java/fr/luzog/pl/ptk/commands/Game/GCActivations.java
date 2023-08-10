@@ -44,8 +44,7 @@ public class GCActivations {
         } else {
             GOptions.GOption opt = args[1].equalsIgnoreCase("pvp") ? GManager.getCurrentGame().getOptions().getPvp()
                     : args[1].equalsIgnoreCase("nether") ? GManager.getCurrentGame().getOptions().getNether()
-                    : args[1].equalsIgnoreCase("assaults") ? GManager.getCurrentGame().getOptions().getAssaults()
-                    : args[1].equalsIgnoreCase("end") ? GManager.getCurrentGame().getOptions().getEnd() : null;
+                    : args[1].equalsIgnoreCase("assaults") ? GManager.getCurrentGame().getOptions().getAssaults() : null;
             GuiActivations.OptionType optType = args[1].equalsIgnoreCase("pvp") ? GuiActivations.OptionType.PVP
                     : args[1].equalsIgnoreCase("nether") ? GuiActivations.OptionType.NETHER
                     : args[1].equalsIgnoreCase("assaults") ? GuiActivations.OptionType.ASSAULTS

@@ -37,7 +37,7 @@ public class GRArcher extends GRole {
         super.setBase(Heads.HEAD_CURSED_SKELETON.getSkull());
         super.setEnchantLimit(Enchantment.ARROW_KNOCKBACK, 1);
         super.setEnchantLimit(Enchantment.ARROW_INFINITE, 1);
-        super.setDaysRunnable(2, (players) -> {
+        super.setDaysRunnable(1, (players) -> {
             players.forEach((player) -> {
                 ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
                 EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();
@@ -64,19 +64,7 @@ public class GRArcher extends GRole {
                         "§8" + Guis.loreSeparator
                 )
                 .build());
-        super.setAbility2(Items.builder(Material.FIREBALL)
-                .setName("§7Capacité - §6Inflamare (niv. 2)")
-                .setLore(
-                        "§8" + Guis.loreSeparator,
-                        " ",
-                        "  §f" + Utils.breakLines(
-                                "Les flèches tirées par l'§7Archer§r ont §e30%§r de chance de §6s'enflammer§r.",
-                                ABILITY_LINE_LENGTH).replace("\n", "\n  §r").replace("§r", "§f"),
-                        " ",
-                        "§8" + Guis.loreSeparator
-                )
-                .build());
-        super.setAbility3(Items.builder(Material.FEATHER)
+        super.setAbility2(Items.builder(Material.FEATHER)
                 .setName("§7Capacité - §6Léger comme la plume")
                 .setLore(
                         "§8" + Guis.loreSeparator,
@@ -89,7 +77,7 @@ public class GRArcher extends GRole {
                         "§8" + Guis.loreSeparator
                 )
                 .build());
-        super.setAbility4(Items.builder(Material.WATCH)
+        super.setAbility3(Items.builder(Material.WATCH)
                 .setName("§7Capacité - §6Aisance nocturne")
                 .setLore(
                         "§8" + Guis.loreSeparator,
@@ -118,12 +106,12 @@ public class GRArcher extends GRole {
         }
     }
 
-    @Events.Event
+    /*@Events.Event
     public void onShoot(EntityShootBowEvent e) {
         if (Math.random() < 0.30) {
             e.getProjectile().setFireTicks(200);
         }
-    }
+    }*/
 
     @Events.Event
     public void onDamage(EntityDamageEvent e) {

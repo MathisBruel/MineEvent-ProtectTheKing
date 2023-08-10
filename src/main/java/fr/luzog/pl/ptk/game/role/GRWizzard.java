@@ -27,11 +27,11 @@ public class GRWizzard extends GRole {
         super("Sorcier", "Le sorcier, magicien du feu, est le premier personnage à être en capacité de concocter des potions. Utilisez son alambic pour prendre l'avantage !");
         super.setBase(Heads.HEAD_MAGE.getSkull());
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.FIRE_RESISTANCE, 0, false));
-        super.setDaysRunnable(2, (players) -> {
+        super.setDaysRunnable(1, (players) -> {
             players.forEach((player) -> {
                 player.addWaitingItem(true, new ItemStack(Material.BREWING_STAND_ITEM), new ItemStack(Material.POTION, 1, (short) 8226),
                         new ItemStack(Material.POTION, 1, (short) 8226), new ItemStack(Material.POTION, 1, (short) 16421),
-                        new ItemStack(Material.POTION, 1, (short) 16421), new ItemStack(Material.POTION, 1, (short) 16421));
+                        new ItemStack(Material.POTION, 1, (short) 16421), new ItemStack(Material.POTION, 1, (short) 16421), new ItemStack(Material.SUGAR, 5), new ItemStack(Material.NETHER_WARTS, 5), new ItemStack(Material.MAGMA_CREAM, 2), new ItemStack(Material.RABBIT_FOOT, 1));
             });
         });
         super.setAbility1(Items.builder(Material.BREWING_STAND_ITEM)
@@ -47,7 +47,11 @@ public class GRWizzard extends GRole {
                                         + "Le joueur obtient alors :\n"
                                         + "  §8>§r §e1§r alambic.\n"
                                         + "  §8>§r §e2§r potions de §aVitesse §aII§r buvables.\n"
-                                        + "  §8>§r §e3§r potions de §4Guérison §4II§r jetables.",
+                                        + "  §8>§r §e3§r potions de §4Guérison §4II§r jetables.\n"
+                                        + "  §8>§r §e5§r sucre.\n"
+                                        + "  §8>§r §e5§r nether wart.\n"
+                                        + "  §8>§r §e2§r magma cream.\n"
+                                        + "  §8>§r §e1§r rabbit's foot.",
                                 ABILITY_LINE_LENGTH).replace("\n", "\n  §r").replace("§r", "§f"),
                         " ",
                         "§8" + Guis.loreSeparator

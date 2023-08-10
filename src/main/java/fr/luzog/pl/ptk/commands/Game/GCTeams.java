@@ -110,7 +110,21 @@ public class GCTeams {
                 GManager.getCurrentGame().removeTeam(args[2]);
                 u.succ("Equipe §6" + args[2] + "§r supprimée.");
             }
-        } else if (GManager.getCurrentGame().getTeam(args[1]) != null) {
+        }else if (args.length >= 3 && args[2].equalsIgnoreCase("setblockbonus")){
+            Location loc = u.getPlayer().getTargetBlock((HashSet<Byte>) null, 5).getLocation();
+            if (args.length == 2)
+                u.err(CmdUtils.err_missing_arg.replace("%ARG%", "id"));
+            else if (GManager.getCurrentGame().getTeam(args[1]) == null)
+                u.err(CmdUtils.err_team_not_found + " (" + args[1] + ")");
+            else if (args[1].equalsIgnoreCase(GTeam.GODS_ID) || args[1].equalsIgnoreCase(GTeam.SPECS_ID))
+                u.err("Cette équipe ne peut pas être modifier.");
+            else if(loc == null){
+                u.err("Vous ne regardez pas un bloc.");
+            } else {
+                GManager.getCurrentGame().getTeam(args[1]).setBreakBonusLocation(loc, true);
+                u.succ("Block bonus de l'équipe §6" + args[1] + "§r défini.");
+            }
+        }else if (GManager.getCurrentGame().getTeam(args[1]) != null) {
             u.setSyntaxe(syntaxe_team);
             GTeam t = GManager.getCurrentGame().getTeam(args[1]);
 

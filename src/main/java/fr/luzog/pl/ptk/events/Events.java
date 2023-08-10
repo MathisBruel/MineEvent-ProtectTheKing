@@ -5,10 +5,7 @@ import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.commands.Cheat.Freeze;
 import fr.luzog.pl.ptk.commands.Utils.InputGUIAndTools;
 import fr.luzog.pl.ptk.game.*;
-import fr.luzog.pl.ptk.game.role.GRArcher;
-import fr.luzog.pl.ptk.game.role.GRArtificier;
-import fr.luzog.pl.ptk.game.role.GRPyromaniac;
-import fr.luzog.pl.ptk.game.role.GRWitch;
+import fr.luzog.pl.ptk.game.role.*;
 import fr.luzog.pl.ptk.utils.*;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -187,9 +184,8 @@ public class Events implements Listener {
                 .add(0.012, new ItemStack(Material.GOLDEN_APPLE), 1, false)
                 .add(0.018, new ItemStack(Material.GOLDEN_APPLE), 2, false)
                 .add(0.025, new ItemStack(Material.GOLDEN_APPLE), 3, false)
+                .add(0.030, new ItemStack(Material.GOLDEN_APPLE), 3, false)
 
-                .add(0.0005, new ItemStack(Material.GOLDEN_APPLE, 1, (short) 1), -1, false)
-                .add(0.2, new ItemStack(Material.GOLDEN_APPLE, 1, (short) 1), 32767, false)
 
         ));
         add(new BlockLootsItem(Collections.singletonList(Material.IRON_ORE), true, new Loots()
@@ -303,6 +299,9 @@ public class Events implements Listener {
 // ));
         add(new MobLootsItem(EntityType.SKELETON, EntityData.SKELETON_NORMAL, false, new Loots()
                 .setChanceLvlAmountCoefficient(1)
+                .add(0.5, new ItemStack(Material.BONE), 0, null)
+                .add(0.5, new ItemStack(Material.BONE), 0, null)
+                .add(0.5, new ItemStack(Material.BONE), 0, null)
                 .add(0.05, new ItemStack(Material.BOW), 0, null)
                 .add(0.33, new ItemStack(Material.ARROW), 0, null)
                 .add(0.33, new ItemStack(Material.ARROW), 0, null)
@@ -328,7 +327,7 @@ public class Events implements Listener {
         ));
         add(new MobLootsItem(EntityType.SKELETON, EntityData.SKELETON_WITHER, true, new Loots()
                 .setChanceLvlProbaCoefficient(1)
-                .add(0.25, new ItemStack(Material.SKULL_ITEM, 1, (short) 1), -2, null)
+                .add(0.03, new ItemStack(Material.SKULL_ITEM, 1, (short) 1), -2, null)
         ));
         add(new MobLootsItem(EntityType.SPIDER, false, new Loots()
                 .setChanceLvlAmountCoefficient(1)
@@ -446,6 +445,11 @@ public class Events implements Listener {
         ));
         add(new MobLootsItem(EntityType.CHICKEN, false, new Loots()
                 .setChanceLvlAmountCoefficient(1)
+                .add(0.5, new ItemStack(Material.FEATHER), -1, null)
+                .add(0.5, new ItemStack(Material.FEATHER), -1, null)
+                .add(0.5, new ItemStack(Material.FEATHER), 1, null)
+                .add(0.5, new ItemStack(Material.FEATHER), 2, null)
+                .add(0.5, new ItemStack(Material.FEATHER), 3, null)
                 .add(0.5, new ItemStack(Material.ARROW), -1, null)
                 .add(0.5, new ItemStack(Material.ARROW), -1, null)
                 .add(0.5, new ItemStack(Material.ARROW), 1, null)
@@ -841,8 +845,7 @@ public class Events implements Listener {
                 || GManager.getCurrentGame().getPickableLocks().isPickableLock(b.getLocation())
                 || !GManager.getCurrentGame().hasPermission(specialMat.contains(b.getType()) ?
                 GPermissions.Type.BREAKSPE : GPermissions.Type.BREAK, Utils.normalize(b.getLocation()), true)
-                || (b.getType() == Material.CHEST && GManager.getCurrentGame().getOptions().getAssaults().isActivated()
-                && GManager.getCurrentGame().getParticipantsTeams().stream().anyMatch(t -> !t.isEliminated() && t.isInside(Utils.normalize(b.getLocation())))));
+                );
 
         if (!e.isCancelled())
             GPickableLocks.Listener.onExplode(e); // LOW
@@ -854,8 +857,7 @@ public class Events implements Listener {
                 || GManager.getCurrentGame().getPickableLocks().isPickableLock(b.getLocation())
                 || !GManager.getCurrentGame().hasPermission(specialMat.contains(b.getType()) ?
                 GPermissions.Type.BREAKSPE : GPermissions.Type.BREAK, Utils.normalize(b.getLocation()), true)
-                || (b.getType() == Material.CHEST && GManager.getCurrentGame().getOptions().getAssaults().isActivated()
-                && GManager.getCurrentGame().getParticipantsTeams().stream().anyMatch(t -> !t.isEliminated() && t.isInside(Utils.normalize(b.getLocation())))));
+                );
     }
 
     @EventHandler
@@ -1088,14 +1090,24 @@ public class Events implements Listener {
             GPlayer gp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(p.getName(), false);
 
             if (gp != null) {
-                if (gp.getRoleInfo() instanceof GRArcher.Info) {
-                    ((GRArcher) gp.getRoleInfo().getRoleType().getRole()).onShoot(e);
-                }
                 if (gp.getRoleInfo() instanceof GRPyromaniac.Info) {
                     ((GRPyromaniac) gp.getRoleInfo().getRoleType().getRole()).onShoot(e);
                 }
                 if (gp.getRoleInfo() instanceof GRArtificier.Info) {
                     ((GRArtificier) gp.getRoleInfo().getRoleType().getRole()).onShoot(e);
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public static void onHeal(EntityRegainHealthEvent e) {
+        if (e.getEntity() instanceof Player) {
+            Player p = (Player) e.getEntity();
+            GPlayer gp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(p.getName(), false);
+            if (gp != null) {
+                if (gp.getRoleInfo() instanceof GRKing.Info && e.getRegainReason() != EntityRegainHealthEvent.RegainReason.MAGIC_REGEN && e.getRegainReason() != EntityRegainHealthEvent.RegainReason.MAGIC) {
+                    e.setCancelled(true);
                 }
             }
         }

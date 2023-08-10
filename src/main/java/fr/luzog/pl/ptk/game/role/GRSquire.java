@@ -25,12 +25,12 @@ public class GRSquire extends GRole {
         private boolean isKnight;
 
         public Info() {
-            super(Roles.SQUIRE);
+            //super(Roles.SQUIRE);
             this.isKnight = false;
         }
 
         public Info(boolean isKnight) {
-            super(Roles.SQUIRE);
+            //super(Roles.SQUIRE);
             this.isKnight = isKnight;
         }
 
@@ -95,6 +95,7 @@ public class GRSquire extends GRole {
 
                 info.setArmorLimit(Roles.KNIGHT.getRole().getArmorLimit());
                 info.setHealthModifier(Roles.KNIGHT.getRole().getHealth() - roleInfo.getRoleType().getRole().getHealth());
+                //info.setEnchantLimit(Roles.KNIGHT.getRole().getEnchantLimit());
                 Player p = gp.getPlayer();
                 if (p != null) {
                     new BukkitRunnable() {

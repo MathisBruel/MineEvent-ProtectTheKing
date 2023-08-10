@@ -38,7 +38,7 @@ public class GRPyromaniac extends GRole {
         super.setEnchantLimit(Enchantment.FIRE_ASPECT, 1);
         super.setEnchantLimit(Enchantment.ARROW_FIRE, 1);
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.FIRE_RESISTANCE, 0, false));
-        super.setDaysRunnable(2, (players) -> {
+        super.setDaysRunnable(1, (players) -> {
             players.forEach((player) -> {
                 ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
                 EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();

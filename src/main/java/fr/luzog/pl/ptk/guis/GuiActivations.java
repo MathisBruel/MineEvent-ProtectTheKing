@@ -197,10 +197,6 @@ public class GuiActivations {
                 GManager.getCurrentGame().getOptions().getAssaults(),
                 "Clic pour voir plus\n \n§7Commande :\n§7/" + Main.CMD + " activations assaults",
                 Main.CMD + " activations assaults", Main.CMD + " activations assaults"));
-        inv.setItem(Utils.posOf(7, 2), getOptionItem(OptionType.END.getMaterial(),
-                GManager.getCurrentGame().getOptions().getEnd(),
-                "Clic pour voir plus\n \n§7Commande :\n§7/" + Main.CMD + " activations end",
-                Main.CMD + " activations end", Main.CMD + " activations end"));
 
         return inv;
     }
