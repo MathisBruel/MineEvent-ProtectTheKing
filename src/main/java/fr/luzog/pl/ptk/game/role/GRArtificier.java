@@ -16,7 +16,7 @@ import org.bukkit.potion.PotionEffectType;
 import java.util.Map;
 
 public class GRArtificier extends GRole {
-    public static class Info extends GRole.Info {
+    /*public static class Info extends GRole.Info {
 
         public Info() {
             super(Roles.ARTIFICIER);
@@ -25,10 +25,10 @@ public class GRArtificier extends GRole {
         public static GRArtificier.Info fromMap(Map<String, Object> map) {
             return new Info();
         }
-    }
+    }*/
 
     public GRArtificier() {
-    super("Artificier", "Expert dans l'art de la pyrotechnie, l'artificier "
+        super("Artificier", "Expert dans l'art de la pyrotechnie, l'artificier "
                 + "est également expert dans l'art de la destruction. Il est le seul à pouvoir utiliser les explosifs TNT "
                 + "et représente donc un vrai atout.");
         super.setBase(Heads.HEAD_CREEPER_WITH_TNT.getSkull());

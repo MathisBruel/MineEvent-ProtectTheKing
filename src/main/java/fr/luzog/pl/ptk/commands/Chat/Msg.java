@@ -43,7 +43,7 @@ public class Msg implements CommandExecutor, TabCompleter {
                         gp.getStats().increaseChats();
 
                     String target = isConsole ? CONSOLE : Bukkit.getPlayer(args[0]).getName();
-                    if (replies.containsKey(sender.getName())) {
+                    /*if (replies.containsKey(sender.getName())) {
                         replies.replace(sender.getName(), new Utils.Pair<>(target, cooldown));
                     } else {
                         replies.put(sender.getName(), new Utils.Pair<>(target, cooldown));
@@ -52,7 +52,7 @@ public class Msg implements CommandExecutor, TabCompleter {
                         replies.replace(target, new Utils.Pair<>(sender.getName(), cooldown));
                     } else {
                         replies.put(target, new Utils.Pair<>(sender.getName(), cooldown));
-                    }
+                    }*/
 
                     StringBuilder message = new StringBuilder();
                     for (int i = 1; i < args.length; i++) {

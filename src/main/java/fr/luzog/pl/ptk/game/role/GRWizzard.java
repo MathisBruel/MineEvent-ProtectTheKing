@@ -30,8 +30,15 @@ public class GRWizzard extends GRole {
         super.setDaysRunnable(1, (players) -> {
             players.forEach((player) -> {
                 player.addWaitingItem(true, new ItemStack(Material.BREWING_STAND_ITEM), new ItemStack(Material.POTION, 1, (short) 8226),
-                        new ItemStack(Material.POTION, 1, (short) 8226), new ItemStack(Material.POTION, 1, (short) 16421),
-                        new ItemStack(Material.POTION, 1, (short) 16421), new ItemStack(Material.POTION, 1, (short) 16421), new ItemStack(Material.SUGAR, 5), new ItemStack(Material.NETHER_WARTS, 5), new ItemStack(Material.MAGMA_CREAM, 2), new ItemStack(Material.RABBIT_FOOT, 1));
+                        new ItemStack(Material.POTION, 1, (short) 8226),
+                        new ItemStack(Material.POTION, 1, (short) 16421),
+                        new ItemStack(Material.POTION, 1, (short) 16421),
+                        new ItemStack(Material.POTION, 1, (short) 16421),
+                        new ItemStack(Material.POTION),
+                        new ItemStack(Material.SUGAR, 5),
+                        new ItemStack(Material.NETHER_WARTS, 5),
+                        new ItemStack(Material.MAGMA_CREAM, 2),
+                        new ItemStack(Material.RABBIT_FOOT, 1));
             });
         });
         super.setAbility1(Items.builder(Material.BREWING_STAND_ITEM)

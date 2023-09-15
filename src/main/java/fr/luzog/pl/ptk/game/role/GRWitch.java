@@ -87,7 +87,6 @@ public class GRWitch extends GRole {
         super("Sorcière", "La sorcière, magicienne des abîmes des forêts et marécages, est malgré ses capacités physiques réduites, "
                 + "bien plus puissante qu'elle n'y paraît. A base de potions de malus, elle domine facilement ses ennemis.");
         super.setBase(Heads.HEAD_WITCH.getSkull());
-        super.setHealth(16);
         super.setPotionLimit(PotionEffectType.INCREASE_DAMAGE, 0);
         super.setPotionLimit(PotionEffectType.HARM, 1);
         super.setDaysRunnable(1, (players) -> {

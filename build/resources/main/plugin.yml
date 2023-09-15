@@ -198,3 +198,7 @@ commands:
   trash:
     description: Open the Trash
     permission: game.utils.trash
+  kinglocate:
+    description: Locate the King for the Spy
+  doctor:
+    description: give the baton of plague for the doctor

@@ -1,9 +1,11 @@
 package fr.luzog.pl.ptk.game;
 
+import com.nametagedit.plugin.NametagEdit;
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.role.GRKing;
 import fr.luzog.pl.ptk.game.role.GRole;
 import fr.luzog.pl.ptk.utils.*;
+import net.minecraft.server.v1_8_R3.ItemNameTag;
 import org.bukkit.*;
 import org.bukkit.Color;
 import org.bukkit.block.BlockFace;
@@ -50,6 +52,7 @@ public class GManager {
                     for (String o : config.getOptions())
                         if (o != null) {
                             GOptions.GOption option = o.equalsIgnoreCase("pvp") ? manager.getOptions().getPvp()
+                                    : o.equalsIgnoreCase("assaults") ? manager.getOptions().getAssaults()
                                     : o.equalsIgnoreCase("nether") ? manager.getOptions().getNether() : null;
                             if (option != null) {
                                 Utils.tryTo(printStackTrace, () -> option.setName(Objects.requireNonNull(config.getOptionName(o))));
@@ -777,8 +780,10 @@ public class GManager {
                         }
                         GPlayer player = players.get(new Random().nextInt(players.size()));
                         try {
-                            player.setRoleInfo((GRole.Info) GRole.Roles.KING.getInfoClass().newInstance(), true);
-                            players.remove(player);
+                            if(player.getPlayer().isOnline()) {
+                                player.setRoleInfo((GRole.Info) GRole.Roles.KING.getInfoClass().newInstance(), true);
+                                players.remove(player);
+                            }
                         } catch (InstantiationException | IllegalAccessException e) {
                             throw new RuntimeException(e);
                         }
@@ -810,7 +815,7 @@ public class GManager {
                     String msg = "§6§lLes rois de la partie sont : §r";
                     for (GPlayer p : this.getPlayers()) {
                         if (p.getRoleInfo() != null && p.getRoleInfo().getRoleType() == GRole.Roles.KING) {
-                            msg += "\n  §e- !" + p.getName();
+                            msg += "\n  §e- !" + p.getTeam().getColor() + p.getName();
                         }
                     }
                     Broadcast.log(msg);
@@ -1163,6 +1168,9 @@ public class GManager {
                 .setOptionName("nether", options.getNether().getName(), true)
                 .setOptionActivation("nether", options.getNether().getActivationDay(), true)
                 .setOptionActivated("nether", options.getNether().isActivated(), true)
+                .setOptionName("assaults", options.getAssaults().getName(), true)
+                .setOptionActivation("assaults", options.getAssaults().getActivationDay(), true)
+                .setOptionActivated("assaults", options.getAssaults().isActivated(), true)
 
                 .save();
     }
@@ -1351,9 +1359,10 @@ public class GManager {
      * @return A {@link GPlayer} object
      */
     public GPlayer getPlayer(@Nonnull String name, boolean create) {
-        for (GPlayer player : players)
+        for (GPlayer player : players) {
             if (player.getName() != null && player.getName().equalsIgnoreCase(name))
                 return player;
+        }
         if (create) {
             /*
              * Old code:

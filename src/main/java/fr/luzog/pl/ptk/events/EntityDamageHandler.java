@@ -47,6 +47,12 @@ public class EntityDamageHandler {
 
             if (e.getDamage() < 1_000_000_000_000_000_000_000.0) // Avoid /kill command
                 gp.getStats().increaseDamageTaken(e.getDamage());
+            if(((Player) e.getEntity()).getKiller() != null ) {
+                GPlayer fp2 = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(((Player) e.getEntity()).getKiller().getName(), false);
+                if (fp2 != null && fp2.getRoleInfo() instanceof GRVampire.Info) {
+                    ((GRVampire) fp2.getRoleInfo().getRoleType().getRole()).onDamage(fp2);
+                }
+            }
 
             if (entity.getHealth() - e.getFinalDamage() <= 0 && e.getCause() != EntityDamageEvent.DamageCause.POISON) {
                 gp.getStats().increaseDeaths();
@@ -196,16 +202,32 @@ public class EntityDamageHandler {
                     ((GRFreebooter) gp.getRoleInfo().getRoleType().getRole()).onDeath(gp);
                 }
 
+                if(((Player) e.getEntity()).getKiller() != null) {
+                    GPlayer fp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(((Player) e.getEntity()).getKiller().getName(), false);
+                    fp.getStats().increaseKills();
+                    fp.saveStats();
+                    if (fp.getRoleInfo() instanceof GRWizzard.Info) {
+                        ((GRWizzard) fp.getRoleInfo().getRoleType().getRole()).onKill(fp);
+                    }
+                    if (fp.getRoleInfo() instanceof GRFreebooter.Info) {
+                        ((GRFreebooter) fp.getRoleInfo().getRoleType().getRole()).onKill(fp, gp);
+                    }
+                    if (fp.getRoleInfo().getRoleType().getRole().equals(GRole.Roles.SQUIRE.getRole())) {
+                        ((GRSquire) fp.getRoleInfo().getRoleType().getRole()).onKill(fp);
+                    }
+                    if(fp.getRoleInfo().getRoleType().getRole().equals(GRole.Roles.VAMPIRE.getRole())){
+                        ((GRVampire) fp.getRoleInfo().getRoleType().getRole()).onKill(fp);
+                    }
+                }
+
                 GTeam gt = gp.getTeam();
                 if (gt != null) {
                     gp.setTeam(null, false);
                     if (gt.hasKing() || gp.getManager().getDay() == 1) {
                         // Respawn
                         gp.setTeam(gt.getId(), false);
-                        if (gp.getRoleInfo() instanceof GRSquire.Info) {
-                            //((GRSquire) GRole.Roles.SQUIRE.getRole()).onDeath(gp);
-                        }
-                    } else {
+
+                    } else if(!com.google.common.base.Objects.equal(gp.getTeamId(), GTeam.GODS_ID)){
                         // Eliminate
                         gt.updatePlayers();
                         gp.setTeam(GTeam.SPECS_ID, true);
@@ -255,7 +277,14 @@ public class EntityDamageHandler {
 
                 p.teleport(respawn);
                 p.setFallDistance(0);
-                p.setFireTicks(0);
+
+                new BukkitRunnable() {
+                    @Override
+                    public void run() {
+                        p.setFireTicks(0);
+                        p.getActivePotionEffects().forEach(potionEffect -> p.removePotionEffect(potionEffect.getType()));
+                    }
+                }.runTaskLater(Main.instance, 1);
             }
         } else if (entity.getHealth() - e.getFinalDamage() <= 0)
             new BukkitRunnable() {

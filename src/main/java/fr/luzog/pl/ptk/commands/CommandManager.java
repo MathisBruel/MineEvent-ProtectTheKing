@@ -79,7 +79,9 @@ public class CommandManager {
             new CommandItem(new Craft(), "craft"),
             new CommandItem(new EnderChest(), "ec"),
             new CommandItem(new InputGUIAndTools(), "input"),
-            new CommandItem(new Trash(), "trash")
+            new CommandItem(new Trash(), "trash"),
+            new CommandItem(new KingLocate(), "kinglocate"),
+            new CommandItem(new Doctor(), "doctor")
     ));
 
     public static List<CommandItem> getCommands() {

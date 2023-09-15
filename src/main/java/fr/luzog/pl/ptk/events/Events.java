@@ -7,11 +7,18 @@ import fr.luzog.pl.ptk.commands.Utils.InputGUIAndTools;
 import fr.luzog.pl.ptk.game.*;
 import fr.luzog.pl.ptk.game.role.*;
 import fr.luzog.pl.ptk.utils.*;
+import net.minecraft.server.v1_8_R3.EntityPlayer;
+import net.minecraft.server.v1_8_R3.MobEffect;
+import net.minecraft.server.v1_8_R3.MobEffectList;
+import net.minecraft.server.v1_8_R3.PacketPlayOutEntityEffect;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Squid;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -25,6 +32,7 @@ import org.bukkit.event.player.*;
 import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.Potion;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -180,13 +188,8 @@ public class Events implements Listener {
                 .add(0.1, new ItemStack(Material.SAPLING), -1, false)
                 .add(0.3, new ItemStack(Material.APPLE), -1, false)
 
-                .add(0.007, new ItemStack(Material.GOLDEN_APPLE), 0, false)
-                .add(0.012, new ItemStack(Material.GOLDEN_APPLE), 1, false)
-                .add(0.018, new ItemStack(Material.GOLDEN_APPLE), 2, false)
-                .add(0.025, new ItemStack(Material.GOLDEN_APPLE), 3, false)
-                .add(0.030, new ItemStack(Material.GOLDEN_APPLE), 3, false)
-
-
+                .add(0.02, new ItemStack(Material.GOLDEN_APPLE), 0, false)
+                .add(0.02, new ItemStack(Material.GOLDEN_APPLE), 0, false)
         ));
         add(new BlockLootsItem(Collections.singletonList(Material.IRON_ORE), true, new Loots()
                 .add(0.05, new ItemStack(Material.IRON_INGOT, 2), 0, false)
@@ -946,11 +949,12 @@ public class Events implements Listener {
             e.setCancelled(true);
             return;
         }
-
-        if (e.getEnchanter().getGameMode() != GameMode.CREATIVE && !Objects.equals(p.getTeamId(), GTeam.GODS_ID)) {
+        System.out.println(p.getRoleInfo().getEnchantLimit());
+        if (/*e.getEnchanter().getGameMode() != GameMode.CREATIVE && */!Objects.equals(p.getTeamId(), GTeam.GODS_ID)) {
             for (Map.Entry<Enchantment, Integer> toAdd : e.getEnchantsToAdd().entrySet()) {
-                for (Map.Entry<Enchantment, Integer> limit : p.getRoleInfo().getRoleType().getRole().getEnchantLimit().entrySet()) {
+                for (Map.Entry<Enchantment, Integer> limit : p.getRoleInfo().getEnchantLimit().entrySet()) {
                     if (toAdd.getKey().equals(limit.getKey()) && toAdd.getValue() > limit.getValue()) {
+                        System.out.println(toAdd.getKey() + " " + toAdd.getValue() + " " + limit.getKey() + " " + limit.getValue());
                         e.setCancelled(true);
                         return;
                     }
@@ -991,6 +995,7 @@ public class Events implements Listener {
                         p.replace(pe.getType(), Math.max(pe.getAmplifier(), p.get(pe.getType())));
                     else
                         p.put(pe.getType(), pe.getAmplifier());
+
                 });
         for (PotionEffectType pet : p.keySet())
             if (lim.getPotion().containsKey(pet) && p.get(pet) + 1 > lim.getPotion().get(pet)) {
@@ -1007,6 +1012,18 @@ public class Events implements Listener {
                     && !gp.getRoleInfo().getRoleType().getRole().checkForItem(gp.getRoleInfo(), e.getRecipe().getResult())) {
                 e.setResult(org.bukkit.event.Event.Result.DENY);
             }
+        }
+    }
+
+    @EventHandler
+    public static void onPlayerExpChange(PlayerExpChangeEvent e){
+        GPlayer p;
+        if (GManager.getCurrentGame() == null
+                || (p = GManager.getCurrentGame().getPlayer(e.getPlayer().getName(), false)) == null) {
+            return;
+        }
+        if(p.getRoleInfo() instanceof GRMiner.Info){
+            ((GRMiner) p.getRoleInfo().getRoleType().getRole()).onPlayerExpChange(e, p);
         }
     }
 
@@ -1113,4 +1130,70 @@ public class Events implements Listener {
         }
     }
 
+    @EventHandler
+    public static void onDrop(PlayerDropItemEvent e){
+        Player p = e.getPlayer();
+        CustomNBT nbt = new CustomNBT(e.getItemDrop().getItemStack());
+        GPlayer gp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(p.getName(), false);
+        if(gp != null){
+            if(gp.getRoleInfo() instanceof  GRDoctorOfPlague.Info){
+                if(nbt.getBoolean("PlagueBaton")){
+                    e.setCancelled(true);
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public static void onPick(PlayerPickupItemEvent e){
+        Player p = e.getPlayer();
+        CustomNBT nbt = new CustomNBT(e.getItem().getItemStack());
+        GPlayer gp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(p.getName(), false);
+        if(gp != null){
+            if(!(gp.getRoleInfo() instanceof  GRDoctorOfPlague.Info)){
+                if(nbt.getBoolean("PlagueBaton")){
+                    e.setCancelled(true);
+                }
+            }else {
+                if(!nbt.getBoolean("PlagueBaton")){
+                    // si il reste 1 seul slot de libre dans son inventaire
+                    if(p.getInventory().firstEmpty() == p.getInventory().getContents().length - 1){
+                        e.setCancelled(true);
+                    }
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public static void onDamage(EntityDamageByEntityEvent e){
+        if(e.getDamager() instanceof Player){
+            Player p = (Player) e.getDamager();
+            GPlayer gp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(p.getName(), false);
+            if(gp != null){
+                e.setDamage(e.getDamage() * gp.getRoleInfo().getForceModifier());
+            }
+        }
+    }
+
+    @EventHandler
+    public static void onDrinkPotion(PlayerItemConsumeEvent e){
+        // if is a strength potion
+        /*if(e.getItem().getType() == Material.POTION && e.getItem().getDurability() == 8233){
+            Player p = e.getPlayer();
+            GPlayer gp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(p.getName(), false);
+            if(gp != null){
+                BarUtil.setBar(gp.getPlayer(), "Force", 1);
+                // Mettre à jour la bossbar en fonction du temps restant
+new BukkitRunnable() {
+                    @Override
+                    public void run() {
+                        if(BarUtil.getBar(gp.getPlayer(), "Force") != null){
+                            BarUtil.setBar(gp.getPlayer(), "Force", BarUtil.getBar(gp.getPlayer(), "Force").getProgress() - 0.1);
+                        }
+                    }
+                }.runTaskTimer(Main.instance, 0, 20);
+            }
+        }*/
+    }
 }

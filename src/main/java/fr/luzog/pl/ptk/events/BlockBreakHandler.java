@@ -49,7 +49,7 @@ public class BlockBreakHandler {
         }
 
         if (Events.unbreakableMat.contains(e.getBlock().getType())
-                && Objects.equal(gp.getTeamId(), GTeam.GODS_ID)) {
+                && !Objects.equal(gp.getTeamId(), GTeam.GODS_ID)) {
             e.setCancelled(true);
             e.getPlayer().sendMessage(Main.PREFIX + "§cBlock Incassable.");
             return;

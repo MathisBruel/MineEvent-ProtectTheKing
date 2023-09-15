@@ -542,6 +542,9 @@ public class GPickableLocks {
                         Bukkit.getPlayerExact(player).sendMessage("§aVous avez déverrouillé le coffre.");
                         Bukkit.getPlayerExact(player).playSound(Bukkit.getPlayerExact(player).getLocation(), Sound.LEVEL_UP, 1, 1);
                         GManager.getGlobalPlayer(player).forEach(p -> p.getManager().savePickableLocks());
+                        Broadcast.event(String.format("Chers joueurs et joueuses, §6%s §9a réussi à crocheter !un !coffre !\n"
+                                + " Le coffre en question situé en §a%s§9, §a%s§9, §a%s §9de niveau §a%s §9n'est plus accessible !", player, l.getLocation().getBlockX(), l.getLocation().getBlockY(), l.getLocation().getBlockZ(), l.getLevel()));
+
                         new BukkitRunnable() {
                             @Override
                             public void run() {

@@ -3,10 +3,7 @@ package fr.luzog.pl.ptk.game.role;
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.GPlayer;
 import fr.luzog.pl.ptk.guis.Guis;
-import fr.luzog.pl.ptk.utils.Color;
-import fr.luzog.pl.ptk.utils.CustomNBT;
-import fr.luzog.pl.ptk.utils.Items;
-import fr.luzog.pl.ptk.utils.Utils;
+import fr.luzog.pl.ptk.utils.*;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -20,18 +17,22 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.*;
 
 public class GRole {
-    public static enum Roles {
+    public enum Roles {
         DEFAULT("no-role", generateDefaultRole(), GRole.Info.class),
         KING("king", new GRKing(), GRKing.Info.class),
         KNIGHT("knight", new GRKnight(), GRKnight.Info.class),
-        //SQUIRE("squire", new GRSquire(), GRSquire.Info.class),
+        SQUIRE("squire", new GRSquire(), GRSquire.Info.class),
         WIZZARD("wizzard", new GRWizzard(), GRWizzard.Info.class),
         WITCH("witch", new GRWitch(), GRWitch.Info.class),
         ARCHER("archer", new GRArcher(), GRArcher.Info.class),
         GUARD("guard", new GRGuard(), GRGuard.Info.class),
         FREEBOOTER("freebooter", new GRFreebooter(), GRFreebooter.Info.class),
         PYROMANIAC("pyromaniac", new GRPyromaniac(), GRPyromaniac.Info.class),
-        ARTIFICIER("artificier", new GRArtificier(), GRArtificier.Info.class),
+        //ARTIFICIER("artificier", new GRArtificier(), GRArtificier.Info.class),
+        SPY("spy", new GRSpy(), GRSpy.Info.class),
+        MINER("miner", new GRMiner(), GRMiner.Info.class),
+        VAMPIRE("vampire", new GRVampire(), GRVampire.Info.class),
+        DOCTOR_OF_PLAGUE("doctor-of-plague", new GRDoctorOfPlague(), GRDoctorOfPlague.Info.class),
         ;
 
         private final String id;
@@ -155,6 +156,9 @@ public class GRole {
          * >> <code>limit = this limit != null ? this limit : role's limit</code>
          */
         private Integer armorLimit;
+        private Map<Enchantment, Integer> enchantLimit;
+        private Integer spyLimit;
+        private double forceModifier;
 
         public Info() {
             this._roleType = Roles.DEFAULT;
@@ -164,12 +168,50 @@ public class GRole {
             this._roleType = roleType;
             this.healthModifier = 0;
             this.armorLimit = null;
+            this.enchantLimit = roleType.role.enchantLimit;
+            this.spyLimit = null;
+            this.forceModifier = 1.0;
         }
 
-        public Info(Roles roleType, double healthModifier, Integer armorLimit) {
+        public Info(Roles roleType, double healthModifier, Integer armorLimit, Integer spyLimit, double forceModifier) {
             this._roleType = roleType;
             this.healthModifier = healthModifier;
             this.armorLimit = armorLimit;
+            this.enchantLimit = roleType.role.enchantLimit;
+            this.spyLimit = spyLimit;
+            this.forceModifier = forceModifier;
+        }
+
+        public Integer getSpyLimit() {
+            return spyLimit;
+        }
+
+        public void setSpyLimit(Integer spyLimit) {
+            this.spyLimit = spyLimit;
+        }
+
+
+        public void setEnchantLimit(Map<Enchantment, Integer> enchantLimit) {
+            this.enchantLimit = enchantLimit;
+        }
+
+        public void setEnchantLimit(Enchantment enchant, int limit) {
+            if (this.enchantLimit.containsKey(enchant))
+                this.enchantLimit.replace(enchant, limit);
+            else
+                this.enchantLimit.put(enchant, limit);
+        }
+
+        public HashMap<Enchantment, Integer> getEnchantLimit() {
+            return (HashMap<Enchantment, Integer>) enchantLimit;
+        }
+
+        public Double getForceModifier() {
+            return forceModifier;
+        }
+
+        public void setForceModifier(Double forceModifier) {
+            this.forceModifier = forceModifier;
         }
 
         public void tick(GPlayer gp) {
@@ -225,7 +267,9 @@ public class GRole {
         public static Info fromMap(Map<String, Object> map) {
             double healthModifier = map.get("health-modifier") != null ? Double.parseDouble(map.get("health-modifier") + "") : 0;
             int armorLimit = map.get("armor-limit") != null ? Integer.parseInt(map.get("armor-limit") + "") : 0;
-            return new Info(Roles.DEFAULT, healthModifier, armorLimit);
+            int spyLimit = map.get("spy-limit") != null ? Integer.parseInt(map.get("spy-limit") + "") : 0;
+            double forceModifier = map.get("force-modifier") != null ? Double.parseDouble(map.get("force-modifier") + "") : 1.0;
+            return new Info(Roles.DEFAULT, healthModifier, armorLimit, spyLimit, forceModifier);
         }
 
         public LinkedHashMap<String, Object> toMap() {
@@ -235,13 +279,13 @@ public class GRole {
         }
     }
 
-    public static interface RoleRunnable {
+    public interface RoleRunnable {
         /**
          * Runs the task <b><u>without synchronous check</u></b> (runs only the operations).
          *
          * @param players The concerned players.
          */
-        public void run(List<GPlayer> players);
+        void run(List<GPlayer> players);
 
         /**
          * Runs the task <b><u>synchronously</u></b> (runs the operations <b>IN</b> a BukkitRunnable).
@@ -249,7 +293,7 @@ public class GRole {
          * @param plugin  The plugin to run the task (for the BukkitRunnable).
          * @param players The concerned players.
          */
-        public default void runTask(Plugin plugin, List<GPlayer> players) {
+        default void runTask(Plugin plugin, List<GPlayer> players) {
             RoleRunnable runnable = this;
             new BukkitRunnable() {
                 @Override
@@ -311,7 +355,7 @@ public class GRole {
         setEnchantLimit(Enchantment.ARROW_FIRE, 0);
         setEnchantLimit(Enchantment.ARROW_KNOCKBACK, 0);
         setEnchantLimit(Enchantment.ARROW_INFINITE, 0);
-        setEnchantLimit(Enchantment.DURABILITY, 1);
+        setEnchantLimit(Enchantment.DAMAGE_ALL, 3);
         this.potionLimit = new HashMap<>();
         setPotionLimit(PotionEffectType.INCREASE_DAMAGE, -1);
         setPotionLimit(PotionEffectType.HARM, 0);
@@ -622,7 +666,9 @@ public class GRole {
     }
 
     public void setEnchantLimit(Map<Enchantment, Integer> enchantLimit) {
+
         this.enchantLimit = enchantLimit;
+
     }
 
     public void setEnchantLimit(Enchantment enchant, int limit) {

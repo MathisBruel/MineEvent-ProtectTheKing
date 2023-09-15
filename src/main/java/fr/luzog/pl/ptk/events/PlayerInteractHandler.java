@@ -4,6 +4,7 @@ import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.GManager;
 import fr.luzog.pl.ptk.game.GPlayer;
 import fr.luzog.pl.ptk.game.GTeam;
+import fr.luzog.pl.ptk.game.role.GRDoctorOfPlague;
 import fr.luzog.pl.ptk.utils.CustomNBT;
 import fr.luzog.pl.ptk.utils.Utils;
 import org.bukkit.Location;
@@ -98,6 +99,12 @@ public class PlayerInteractHandler {
                 add(Material.AIR);
             }}, 300).getLocation().add(0.0, 1, 0.0));
             return;
+        }
+
+        if(nbt.getBoolean("PlagueBaton")){
+            if(fp.getRoleInfo() instanceof GRDoctorOfPlague.Info){
+                ((GRDoctorOfPlague) fp.getRoleInfo().getRoleType().getRole()).usePower(fp);
+            }
         }
     }
 

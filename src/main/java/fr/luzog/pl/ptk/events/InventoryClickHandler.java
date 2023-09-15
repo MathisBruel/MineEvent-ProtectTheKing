@@ -3,6 +3,7 @@ package fr.luzog.pl.ptk.events;
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.GManager;
 import fr.luzog.pl.ptk.game.GPlayer;
+import fr.luzog.pl.ptk.game.role.GRDoctorOfPlague;
 import fr.luzog.pl.ptk.utils.CustomNBT;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -76,6 +77,10 @@ public class InventoryClickHandler {
             gp.getStats().increaseClicksOnInventory();
         }
 
+        if (GManager.getCurrentGame() == null
+                || (gp = GManager.getCurrentGame().getPlayer(e.getWhoClicked().getName(), false)) == null) {
+            return;
+        }
         if (e.getCurrentItem() != null && e.getCurrentItem().getType() != Material.AIR)
             if (e.getWhoClicked() instanceof Player) {
                 CustomNBT nbt = new CustomNBT(e.getCurrentItem());
@@ -83,6 +88,15 @@ public class InventoryClickHandler {
                     e.getWhoClicked().closeInventory();
                 if (nbt.hasKey(Events.cantClickOnTag) && nbt.getBoolean(Events.cantClickOnTag)) {
                     e.setCancelled(true);
+                }
+                if(nbt.getBoolean("PlagueBaton")){
+                    if(gp.getRoleInfo() instanceof GRDoctorOfPlague.Info){
+                        if(!e.getInventory().getType().equals(InventoryType.PLAYER)){
+                            e.setCancelled(true);
+                        }
+                    }else{
+                        e.setCancelled(true);
+                    }
                 }
                 int i = 0;
                 if (e.getClick() == ClickType.LEFT && nbt.hasKey(Events.exeLeftTag) && nbt.getString(Events.exeLeftTag) != null)

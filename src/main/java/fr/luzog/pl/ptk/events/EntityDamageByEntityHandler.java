@@ -1,5 +1,8 @@
 package fr.luzog.pl.ptk.events;
 
+import com.nametagedit.plugin.NametagEdit;
+import com.nametagedit.plugin.api.NametagAPI;
+import com.nametagedit.plugin.api.data.Nametag;
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.GManager;
 import fr.luzog.pl.ptk.game.GPermissions;
@@ -40,13 +43,10 @@ public class EntityDamageByEntityHandler {
                 EntityDamageHandler.spawnProtected.remove(p.getName());
                 p.sendMessage(EntityDamageHandler.spawnProtectionExpirationMessage);
             }
-
             GPlayer fp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(p.getName(), false);
-
             if (event.getEntity() instanceof Player) {
                 Player e = (Player) event.getEntity();
                 GPlayer fe = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(e.getName(), false);
-
                 if (fe == null || fp == null) {
                     if (!p.isOp() || p.getGameMode() != GameMode.CREATIVE) {
                         event.setCancelled(true);
@@ -77,7 +77,7 @@ public class EntityDamageByEntityHandler {
                 fp.getStats().increaseDamageDealt(event.getFinalDamage());
                 if (event.getEntity() instanceof Player && event.getCause() == EntityDamageByEntityEvent.DamageCause.PROJECTILE)
                     fp.getStats().increaseArrowsHit();
-                if (event.getEntity() instanceof Player && !EntityDamageHandler.spawnProtected.contains(event.getEntity().getName())
+                if (event.getEntity() instanceof Player
                         && ((Player) event.getEntity()).getHealth() - event.getFinalDamage() <= 0) {
                     fp.getStats().increaseKills();
                     fp.saveStats();
@@ -87,6 +87,9 @@ public class EntityDamageByEntityHandler {
                     if (fp.getRoleInfo() instanceof GRFreebooter.Info) {
                         GPlayer fe = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(event.getEntity().getName(), false);
                         ((GRFreebooter) fp.getRoleInfo().getRoleType().getRole()).onKill(fp, fe);
+                    }
+                    if(fp.getRoleInfo().getRoleType().getRole().equals(GRole.Roles.SQUIRE)){
+                        ((GRSquire) fp.getRoleInfo().getRoleType().getRole()).onKill(fp);
                     }
                 }
 

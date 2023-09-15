@@ -4,6 +4,7 @@ import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.events.Events;
 import fr.luzog.pl.ptk.game.GPlayer;
 import fr.luzog.pl.ptk.guis.Guis;
+import fr.luzog.pl.ptk.utils.Broadcast;
 import fr.luzog.pl.ptk.utils.Heads;
 import fr.luzog.pl.ptk.utils.Items;
 import fr.luzog.pl.ptk.utils.Utils;
@@ -25,12 +26,13 @@ public class GRSquire extends GRole {
         private boolean isKnight;
 
         public Info() {
-            //super(Roles.SQUIRE);
+            super(Roles.SQUIRE);
             this.isKnight = false;
+            this.setForceModifier(1.1);
         }
 
         public Info(boolean isKnight) {
-            //super(Roles.SQUIRE);
+            super(Roles.SQUIRE);
             this.isKnight = isKnight;
         }
 
@@ -55,7 +57,11 @@ public class GRSquire extends GRole {
         public void setKnight(boolean isKnight, @Nullable GPlayer playerToGiveStuffTo) {
             this.isKnight = isKnight;
             if (playerToGiveStuffTo != null) {
-                playerToGiveStuffTo.addWaitingItem(true, new ItemStack(Material.DIAMOND_SWORD));
+                playerToGiveStuffTo.addWaitingItem(true,
+                        Items.builder(Material.DIAMOND_SWORD)
+                                .addEnchant(Enchantment.DAMAGE_ALL, 3)
+                                .addEnchant(Enchantment.DURABILITY, 3)
+                                .build());
             }
         }
     }
@@ -65,7 +71,7 @@ public class GRSquire extends GRole {
                 "fait tout son possible pour faire accroître sa force afin d'en devenir un.");
         super.setBase(Heads.MISC_CROWN_ICON_PURPLE.getSkull());
         super.setHealth(20);
-        super.setArmorLimit(0b1001_0000_0000_0000);
+        super.setArmorLimit(0b0101_0000_0000_0000);
         super.setEnchantLimit(Enchantment.DAMAGE_ALL, 2);
         super.setAbility1(Items.builder(Heads.MISC_CROWN_ICON_BLACK.getSkull())
                 .setName("§7Capacité - §6Montée en grade")
@@ -95,13 +101,13 @@ public class GRSquire extends GRole {
 
                 info.setArmorLimit(Roles.KNIGHT.getRole().getArmorLimit());
                 info.setHealthModifier(Roles.KNIGHT.getRole().getHealth() - roleInfo.getRoleType().getRole().getHealth());
-                //info.setEnchantLimit(Roles.KNIGHT.getRole().getEnchantLimit());
+                info.setEnchantLimit(Enchantment.DAMAGE_ALL, 3);
                 Player p = gp.getPlayer();
                 if (p != null) {
                     new BukkitRunnable() {
                         @Override
                         public void run() {
-                            p.addPotionEffect(new PotionEffect(PotionEffectType.INCREASE_DAMAGE, 260, 0, false, false), true);
+                            //p.addPotionEffect(new PotionEffect(PotionEffectType.INCREASE_DAMAGE, 260, 0, false, false), true);
                             new ArrayList<>(Roles.KNIGHT.getRole().getPermaEffects()).forEach(e ->
                                     p.addPotionEffect(e.toPotionEffect(260), true));
                         }
@@ -115,11 +121,13 @@ public class GRSquire extends GRole {
     }
 
     @Events.Event
-    public void onDeath(GPlayer gp) {
+    public void onKill(GPlayer gp) {
         try {
             Info info = gp.getRoleInfoAs(GRSquire.Info.class);
             if (!info.isKnight()) {
                 info.setKnight(true, gp);
+                info.setForceModifier(1.1);
+                Broadcast.succ(gp.getPlayer().getName() + " était Ecuyer, il est maintenant !chevalier !");
             }
             gp.saveRoleInfo();
         } catch (Exception ignored) {

@@ -100,6 +100,7 @@ public class GCGame {
             else
                 u.err(err_no_game_running);
         else if (args[1].equalsIgnoreCase("kits")) {
+            // give à tout les joueurs les kits correspondant à leur rôle
             GManager manager = GManager.getCurrentGame();
             for (GRole.Roles role : GRole.Roles.values()) {
                 if (role.getRole().getDaysRunnables().containsKey(manager.getDay())) {
@@ -109,6 +110,7 @@ public class GCGame {
                                     .collect(Collectors.toList()));
                 }
             }
+            sender.sendMessage("§6§lLes kits ont été donnés aux joueurs");
         } else if(args[1].equalsIgnoreCase("dropcoo")){
             // drop les coo des rois
             GManager manager = GManager.getCurrentGame();

@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id "com.github.johnrengelman.shadow" version "7.1.2"
 }
 
 group 'fr.luzog.pl'
@@ -12,11 +13,15 @@ repositories {
     maven { url 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
     maven { url = 'https://oss.sonatype.org/content/repositories/snapshots' }
     maven { url = 'https://oss.sonatype.org/content/repositories/central' }
+    repositories {
+        maven { url "https://repo.dmulloy2.net/repository/public/" }
+    }
 }
 
 dependencies {
     compileOnly fileTree(dir: "libs", include: "*.jar")
     implementation 'org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT'
+    implementation 'xyz.xenondevs:particle:1.8.3'
     implementation 'org.bukkit:bukkit:1.8.8-R0.1-SNAPSHOT'
     implementation 'com.github.azbh111:craftbukkit-1.8.8:R'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'

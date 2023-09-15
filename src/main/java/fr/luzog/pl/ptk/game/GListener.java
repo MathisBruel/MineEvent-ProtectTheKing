@@ -4,6 +4,7 @@ import com.nametagedit.plugin.NametagEdit;
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.commands.Admin.Vanish;
 import fr.luzog.pl.ptk.commands.Other.Ad;
+import fr.luzog.pl.ptk.game.role.GRDoctorOfPlague;
 import fr.luzog.pl.ptk.game.role.GRole;
 import fr.luzog.pl.ptk.utils.*;
 import net.minecraft.server.v1_8_R3.ChatComponentText;
@@ -11,8 +12,12 @@ import net.minecraft.server.v1_8_R3.PacketPlayOutChat;
 import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerListHeaderFooter;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -102,6 +107,16 @@ public class GListener {
                         manager.saveManager(false);
                         manager.getPlayers().stream().map(GPlayer::getPersonalListener)
                                 .filter(Objects::nonNull).forEach(PersonalListener::refreshEasterEgg);
+                        manager.getPlayers().forEach(p -> {
+                            if(p.getPlayer() != null && p.getPlayer().isOnline()){
+                                if(p.getRoleInfo() instanceof GRDoctorOfPlague.Info){
+                                    // Si il a de la place dans son inventaire, give une potion de regen jetable de 33 sec
+                                    if(p.getPlayer().getInventory().firstEmpty() != -1) {
+                                        p.getPlayer().getInventory().addItem(new ItemStack(Material.POTION, 1, (short) 16385));
+                                    }
+                                }
+                            }
+                        });
                         if (manager.getDay() == 1) {/*
                             // Role attributions
                             manager.getParticipantsTeams().forEach(team -> {
@@ -212,7 +227,11 @@ public class GListener {
                         k = "§6§l♔ ";
                     }
                     p.setDisplayName(displayName);
-                    NametagEdit.getApi().setNametag(p, gPlayer.getTeam().getPrefix()+ " " + k + gPlayer.getTeam().getColor(), "");
+                    if( !gPlayer.getPlayer().hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+                        NametagEdit.getApi().setNametag(p, gPlayer.getTeam().getPrefix()+ " " + k + gPlayer.getTeam().getColor(), "");
+                    }else{
+                        NametagEdit.getApi().hideNametag(p);
+                    }
 
                     if (gPlayer.getTeam() == null)
                         displayName = "§8§l[§4" + SpecialChars.ATOM + "§8§l]§8 » " + displayName;
@@ -289,7 +308,7 @@ public class GListener {
         h.add(" ");
         if (Main.ORGA != null && !Main.ORGA.isEmpty())
             h.add("§9Organisateurs : §f" + String.join("§9, §f", Main.ORGA));
-        h.add("§9Developpeur : §f" + "Luzog78");
+        h.add("§9Developpeur : §f" + "Luzog78§9, §fMathis_Bruel");
         h.add(" ");
         h.add("§3Bienvenue à toi cher §9" + (fp == null ? p.getDisplayName() : fp.getDisplayName()) + "§3,");
         h.add("§3l'équipe souhaite une bonne aventure !");
