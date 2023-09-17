@@ -201,7 +201,7 @@ public class GuiTeams {
 
         inv.setItem(Utils.posOf(4, 3), GuiPlayers.getMain(team.getId(),
                 "Clic pour voir les joueurs\n \n§7Commande:\n§7/" + Main.CMD + " teams " + team.getId() + " playersGui",
-                Main.CMD  + " teams " + team.getId() + " playersGui",
+                Main.CMD + " teams " + team.getId() + " playersGui",
                 team.getPlayers().size(), (int) team.getPlayers().stream().filter(p ->
                         p.getPlayer() != null).count(), -1));
 
@@ -300,7 +300,41 @@ public class GuiTeams {
                 )
                 .setMiddleCommandOnClick("input " + Main.CMD + " teams " + team.getId() + " options --r %f%n" + refresh)
                 .build());
-
+        inv.setItem(Utils.posOf(5, 4), Items.builder(Material.GOLD_BLOCK)
+                .setName("§6Block d'or bonus")
+                .setLore(
+                        "§8" + Guis.loreSeparator,
+                        "  §8> X : §f" + team.getBreakBonusLocation().getX(),
+                        "  §8> Y : §f" + team.getBreakBonusLocation().getY(),
+                        "  §8> Z : §f" + team.getBreakBonusLocation().getZ(),
+                        "  §8> Monde : §f" + team.getBreakBonusLocation().getWorld().getName(),
+                        " ",
+                        "§8" + Guis.loreSeparator,
+                        "§7Clic Gauche pour se téléporter",
+                        "§7Clic Droit pour définir le block visé",
+                        " ",
+                        "§7Commande :",
+                        "§7/" + Main.CMD + " teams " + team.getId() + " setblockbonus"
+                )
+                .setCantClickOn(true)
+                .setLeftRightCommandOnClick(
+                        "tp " + team.getBreakBonusLocation().getX() + " " + team.getBreakBonusLocation().getY() + " " + team.getBreakBonusLocation().getZ()
+                                + " " + team.getBreakBonusLocation().getWorld().getName() + "\n" + refresh,
+                        Main.CMD + " teams " + team.getId() + " setblockbonus\n" + refresh
+                )
+                .build());
+        inv.setItem(Utils.posOf(5, 2), Items.builder(Material.DIAMOND_PICKAXE)
+                .setName("§6Block status : §f" + team.isBreakBonusClaimed())
+                .setLore(
+                        "§8" + Guis.loreSeparator,
+                        "§7Clic Gauche pour " + (team.isBreakBonusClaimed() ? "§4désactiver" : "§2activer"),
+                        " ",
+                        "§7Commande :",
+                        "§7/" + Main.CMD + " teams " + team.getId() + " statusblockbonus " + (team.isBreakBonusClaimed() ? "false" : "true")
+                )
+                .setCantClickOn(true)
+                .setGlobalCommandOnClick(Main.CMD + " teams " + team.getId() + " statusblockbonus " + (team.isBreakBonusClaimed() ? "false" : "true") + "\n"+ refresh)
+                .build());
 
         inv.setItem(Utils.posOf(7, 2), GuiPerm.getPermsItem(team.getPermissions(), Material.IRON_SWORD,
                 "§fPermissions", "Clic pour voir les permissions\n \n§7Commande:\n§7/" + Main.CMD + " perm team "
@@ -321,7 +355,7 @@ public class GuiTeams {
                 )
                 .setCantClickOn(true)
                 .setLeftRightShiftCommandOnClick(
-                        Main.CMD  + " teams " + team.getId() + " altar\n" + refresh,
+                        Main.CMD + " teams " + team.getId() + " altar\n" + refresh,
                         refresh,
                         Main.CMD + " teams " + team.getId() + " wall 1 cobblestone\n" + refresh,
                         "input " + Main.CMD + " teams " + team.getId() + " wall %d %s%n" + refresh
@@ -351,7 +385,7 @@ public class GuiTeams {
                 .setCantClickOn(true)
                 .setLeftRightShiftCommandOnClick(
                         refresh,
-                        Main.CMD  + " teams eliminate " + team.getId() + "\n" + refresh,
+                        Main.CMD + " teams eliminate " + team.getId() + "\n" + refresh,
                         refresh,
                         Main.CMD + " teams reintroduce " + team.getId() + "\n" + refresh
                 )

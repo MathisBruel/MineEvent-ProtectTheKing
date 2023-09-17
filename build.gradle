@@ -26,6 +26,8 @@ dependencies {
     implementation 'com.github.azbh111:craftbukkit-1.8.8:R'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+    compileOnly group: "com.comphenix.protocol", name: "ProtocolLib", version: "4.8.0";
+    compileOnly("org.projectlombok:lombok:1.16.10")
 }
 
 test {

@@ -10,6 +10,8 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Map;
 
 public class GRWizzard extends GRole {
@@ -27,20 +29,19 @@ public class GRWizzard extends GRole {
         super("Sorcier", "Le sorcier, magicien du feu, est le premier personnage à être en capacité de concocter des potions. Utilisez son alambic pour prendre l'avantage !");
         super.setBase(Heads.HEAD_MAGE.getSkull());
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.FIRE_RESISTANCE, 0, false));
-        super.setDaysRunnable(1, (players) -> {
-            players.forEach((player) -> {
-                player.addWaitingItem(true, new ItemStack(Material.BREWING_STAND_ITEM), new ItemStack(Material.POTION, 1, (short) 8226),
-                        new ItemStack(Material.POTION, 1, (short) 8226),
-                        new ItemStack(Material.POTION, 1, (short) 16421),
-                        new ItemStack(Material.POTION, 1, (short) 16421),
-                        new ItemStack(Material.POTION, 1, (short) 16421),
-                        new ItemStack(Material.POTION),
-                        new ItemStack(Material.SUGAR, 5),
-                        new ItemStack(Material.NETHER_WARTS, 5),
-                        new ItemStack(Material.MAGMA_CREAM, 2),
-                        new ItemStack(Material.RABBIT_FOOT, 1));
-            });
-        });
+        ArrayList<ItemStack> items = new ArrayList<>();
+        items.add(Items.builder(Material.BREWING_STAND_ITEM).build());
+        items.add(Items.builder(Material.POTION).setDurability((short) 8226).build());
+        items.add(Items.builder(Material.POTION).setDurability((short) 8226).build());
+        items.add(Items.builder(Material.POTION).setDurability((short) 16421).build());
+        items.add(Items.builder(Material.POTION).setDurability((short) 16421).build());
+        items.add(Items.builder(Material.POTION).setDurability((short) 16421).build());
+        items.add(Items.builder(Material.SUGAR).setAmount(5).build());
+        items.add(new ItemStack(Material.getMaterial(372), 5));
+        items.add(Items.builder(Material.MAGMA_CREAM).setAmount(2).build());
+        items.add(Items.builder(Material.RABBIT_FOOT).build());
+
+        super.setStarterKit(items);
         super.setAbility1(Items.builder(Material.BREWING_STAND_ITEM)
                 .setName("§7Capacité - §6Kit Alchimiste")
                 .setLore(

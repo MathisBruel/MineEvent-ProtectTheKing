@@ -778,6 +778,7 @@ public class GManager {
                         if (players.size() == 0) {
                             return;
                         }
+                        players.removeIf(p -> !Bukkit.getOnlinePlayers().contains(p.getPlayer()));
                         GPlayer player = players.get(new Random().nextInt(players.size()));
                         try {
                             if(player.getPlayer().isOnline()) {
@@ -792,10 +793,9 @@ public class GManager {
                         if (roles.size() > 1) {
                             roles.remove(GRole.Roles.DEFAULT);
                         }
-                        Collections.shuffle(roles);
                         players.forEach(p -> {
                             try {
-                                GRole.Roles role = roles.get(0);
+                                GRole.Roles role = roles.get(new Random().nextInt(roles.size()));
                                 p.setRoleInfo((GRole.Info) role.getInfoClass().newInstance(), true);
                                 roles.add(role);
                                 roles.remove(0);
@@ -870,6 +870,7 @@ public class GManager {
                     });
                     setPriority(new GPermissions(GPermissions.Definition.DEFAULT), true);
                     setState(State.RUNNING, true);
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "heal @a");
                 });
     }
 

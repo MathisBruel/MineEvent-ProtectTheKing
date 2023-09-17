@@ -7,6 +7,7 @@ import fr.luzog.pl.ptk.game.role.GRole;
 import fr.luzog.pl.ptk.guis.GuiGlobal;
 import fr.luzog.pl.ptk.utils.Broadcast;
 import fr.luzog.pl.ptk.utils.CmdUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.craftbukkit.libs.joptsimple.internal.Strings;
@@ -100,14 +101,40 @@ public class GCGame {
             else
                 u.err(err_no_game_running);
         else if (args[1].equalsIgnoreCase("kits")) {
+            if(args.length >= 3){
+                GPlayer gp;
+                if (GManager.getCurrentGame() == null
+                        || (gp = GManager.getCurrentGame().getPlayer(args[2], false)) == null) {
+                    sender.sendMessage("§c§lCe joueur n'est pas en jeu");
+                    return true;
+                }
+                if(args.length >= 4){
+                    GRole.Roles role = GRole.Roles.fromId(args[3]);
+                    if(role == null){
+                        sender.sendMessage("§c§lCe rôle n'existe pas");
+                        return true;
+                    }
+                    if(role.getRole().getStarterKit().size() == 0){
+                        sender.sendMessage("§c§lCe rôle n'a pas de kit");
+                        return true;
+                    }
+                    role.getRole().getStarterKit().forEach(gp.getPlayer().getInventory()::addItem);
+                    sender.sendMessage("§6§lVous vous êtes donné le kit du rôle " + role.getRole().getName());
+                    return true;
+                }
+                gp.getRoleInfo().getRoleType().getRole().getStarterKit().forEach(gp.getPlayer().getInventory()::addItem);
+                sender.sendMessage("§6§lLe kit a été donné au joueur");
+                gp.getPlayer().sendMessage("§6§lVous avez reçu votre kit");
+                return true;
+            }
             // give à tout les joueurs les kits correspondant à leur rôle
             GManager manager = GManager.getCurrentGame();
-            for (GRole.Roles role : GRole.Roles.values()) {
-                if (role.getRole().getDaysRunnables().containsKey(manager.getDay())) {
-                    role.getRole().getDaysRunnables().get(manager.getDay()).runTask(Main.instance,
-                            manager.getPlayers().stream().filter(p ->
-                                            p.getRoleInfo() != null && p.getRoleInfo().getRoleType() == role)
-                                    .collect(Collectors.toList()));
+            if(manager != null){
+                for (GPlayer p : manager.getPlayers()) {
+                    if (p.getRoleInfo() != null && p.getRoleInfo().getRoleType().getRole().getStarterKit().size() > 0 && Bukkit.getOnlinePlayers().contains(p.getPlayer())) {
+                        p.getRoleInfo().getRoleType().getRole().getStarterKit().forEach(p.getPlayer().getInventory()::addItem);
+                        p.getPlayer().sendMessage("§6§lVous avez reçu votre kit");
+                    }
                 }
             }
             sender.sendMessage("§6§lLes kits ont été donnés aux joueurs");
@@ -166,7 +193,20 @@ public class GCGame {
     }
 
     public static List<String> onTabComplete(CommandSender sender, Command command, String msg, String[] args) {
-        return args.length == 2 ? Arrays.asList("help", "current", "list", "new", "switch", "delete",
-                "state", "start", "end", "pause", "resume") : new ArrayList<>();
+        if( args.length == 2){
+            return Arrays.asList("help", "current", "list", "new", "switch", "delete",
+                    "state", "start", "end", "pause", "resume", "kits");
+        }
+        if(args.length == 3){
+            if(args[1].equalsIgnoreCase("kits")){
+                return Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
+            }
+        }
+        if(args.length == 4){
+            if(args[1].equalsIgnoreCase("kits")){
+                return Arrays.stream(GRole.Roles.values()).map(GRole.Roles::getId).collect(Collectors.toList());
+            }
+        }
+        return new ArrayList<>();
     }
 }

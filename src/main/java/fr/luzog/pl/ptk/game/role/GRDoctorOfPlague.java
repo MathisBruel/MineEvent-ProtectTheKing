@@ -4,6 +4,7 @@ import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.events.Events;
 import fr.luzog.pl.ptk.game.GManager;
 import fr.luzog.pl.ptk.game.GPlayer;
+import fr.luzog.pl.ptk.utils.Bossy;
 import fr.luzog.pl.ptk.utils.CustomNBT;
 import fr.luzog.pl.ptk.utils.Heads;
 import fr.luzog.pl.ptk.utils.Items;
@@ -40,19 +41,15 @@ public class GRDoctorOfPlague extends GRole {
         super("Médecin de peste", "Avec ses pouvoirs de destabilisation, il peut, grâce à son item spécial, donner nausée aux adversaire autour de lui. Il peut aussi soigner les maladies de ses coéquipiers grâce à une potion de regeneration qui lui est donnée chaque jour !"
                 + "Il est également immunisé contre le poison");
         super.setBase(Heads.HEAD_DOCTOR_OF_PLAGUE.getSkull());
-        super.setDaysRunnable(1, (players) -> {
-            players.forEach((player) -> {
-                player.addWaitingItem(true,
-                        addGlow(new CustomNBT(Items.builder(Material.BLAZE_ROD)
-                                .setName("§cBâton de la peste")
-                                .setLore("§7Clic droit pour donner nausée aux joueurs autour de vous !")
-                                .setUnbreakable(true)
-                                .build()).setBoolean("PlagueBaton", true).build()),
-                        new ItemStack(Material.POTION, 1, (short) 8193));
-
-            });
-        });
+        super.addStarterKitItem(addGlow(new CustomNBT(Items.builder(Material.BLAZE_ROD)
+                .setName("§cBâton de la peste")
+                .setLore("§7Clic droit pour donner nausée aux joueurs autour de vous !")
+                .setUnbreakable(true)
+                .build()).setBoolean("PlagueBaton", true).build()));
+        super.addStarterKitItem(new ItemStack(Material.POTION, 1, (short) 8193));
     }
+
+
     public ItemStack addGlow(ItemStack item)
     {
         net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(item);
@@ -91,11 +88,11 @@ public class GRDoctorOfPlague extends GRole {
     @Events.Event
     public void usePower(GPlayer gp) {
         Player p = gp.getPlayer();
-        if (gp.getRoleInfo().getSpyLimit() != null && gp.getRoleInfo().getSpyLimit() > GManager.getCurrentGame().getDay() * GManager.getCurrentGame().getTime()) {
+        if(gp.getRoleInfo().getSpyLimit() != null && gp.getRoleInfo().getSpyLimit() > 0){
             p.sendMessage("§cVous ne pouvez pas utiliser votre pouvoir maintenant !");
             return;
         }
-        gp.getRoleInfo().setSpyLimit((int) (GManager.getCurrentGame().getDay() * GManager.getCurrentGame().getTime() + 24000));
+        gp.getRoleInfo().setSpyLimit(20);
         // créer une liste de tout les joueur à 10 blocks de p
         ArrayList<Player> players = new ArrayList<Player>();
         for (Player player : p.getWorld().getPlayers()) {
@@ -118,6 +115,23 @@ public class GRDoctorOfPlague extends GRole {
                 .setAmount(50)
                 .setSpeed(0.15f)
                 .display();
+        Bossy bossy = Main.bossy;
+        bossy.set(gp.getPlayer(), "§cVous devez encore patienter §e20 minutes §cavant de pouvoir utiliser votre pouvoir", 1f);
+        bossy.show(gp.getPlayer());
+        // executer toutes les minutes et mettre à jour la barre de vie
+        new BukkitRunnable() {
+            float timeLeft = 20;
+            @Override
+            public void run() {
+                gp.getRoleInfo().setSpyLimit((int) timeLeft);
+                if (timeLeft == 0) {
+                    bossy.hide(gp.getPlayer());
+                    cancel();
+                }
+                bossy.set(gp.getPlayer(), "§cVous devez encore patienter §e" + (int) timeLeft + " minutes §cavant de pouvoir utiliser votre pouvoir", timeLeft / 20f);
+                timeLeft--;
+            }
+        }.runTaskTimer(Main.instance, 0, 20*60);
     }
 
 }

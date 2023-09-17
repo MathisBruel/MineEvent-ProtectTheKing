@@ -6,6 +6,7 @@ import fr.luzog.pl.ptk.game.GPlayer;
 import fr.luzog.pl.ptk.game.role.GRKing;
 import fr.luzog.pl.ptk.game.role.GRSpy;
 import fr.luzog.pl.ptk.game.role.GRole;
+import fr.luzog.pl.ptk.utils.Bossy;
 import fr.luzog.pl.ptk.utils.CmdUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -13,6 +14,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 
@@ -31,11 +33,22 @@ public class KingLocate implements CommandExecutor {
                 return true;
             }
             if (gp.getRoleInfo() instanceof GRSpy.Info) {
-                if(gp.getRoleInfo().getSpyLimit() != null && gp.getRoleInfo().getSpyLimit() > GManager.getCurrentGame().getDay() * GManager.getCurrentGame().getTime()){
+                if(gp.getRoleInfo().getSpyLimit() != null && gp.getRoleInfo().getSpyLimit() > 0){
                     sender.sendMessage("§cVous ne pouvez pas espionner aujourd'hui ! Vous devez attendre 20 minutes au total.");
                     return true;
                 }
-                gp.getRoleInfo().setSpyLimit((int) (GManager.getCurrentGame().getDay() * GManager.getCurrentGame().getTime() + 24000));
+                // si il y a au moins un roi de connecté
+                ArrayList<GPlayer> kingsOnline = new ArrayList<>();
+                for (GPlayer p : GManager.getCurrentGame().getPlayers()) {
+                    if (p.getRoleInfo() instanceof GRKing.Info) {
+                        if (p.getTeam() != gp.getTeam() && Bukkit.getOnlinePlayers().contains(p.getPlayer())) kingsOnline.add(p);
+                    }
+                }
+                if (kingsOnline.size() == 0) {
+                    sender.sendMessage("§cIl n'y a pas de roi de connecté !");
+                    return true;
+                }
+                gp.getRoleInfo().setSpyLimit(20);
                 ArrayList<GPlayer> kings = new ArrayList<>();
                 for (GPlayer p : GManager.getCurrentGame().getPlayers()) {
                     if (p.getRoleInfo() instanceof GRKing.Info) {
@@ -61,6 +74,23 @@ public class KingLocate implements CommandExecutor {
                     gp.setCompass(new GPlayer.Compass(name, radius, loc), true);
                     gp.getPlayer().sendTitle("§cLe roi "+ finalKing.getTeam().getName()+" §ca été localisé !", "§6" + finalKing.getPlayer().getName() + "§c est en " + finalKing.getPlayer().getLocation().getBlockX() + ", " + finalKing.getPlayer().getLocation().getBlockY() + ", " + finalKing.getPlayer().getLocation().getBlockZ() + " !");
                 }, 20 * 30);
+                Bossy bossy = Main.bossy;
+                bossy.set(gp.getPlayer(), "§cVous devez encore patienter §e20 minutes §cavant de pouvoir espionner", 1f);
+                bossy.show(gp.getPlayer());
+                // executer toutes les minutes et mettre à jour la barre de vie
+                new BukkitRunnable() {
+                    float timeLeft = 20;
+                    @Override
+                    public void run() {
+                        gp.getRoleInfo().setSpyLimit((int) timeLeft);
+                        if (timeLeft == 0) {
+                            bossy.hide(gp.getPlayer());
+                            cancel();
+                        }
+                        bossy.set(gp.getPlayer(), "§cVous devez encore patienter §e"+ (int) timeLeft +" minutes §cavant de pouvoir espionner", timeLeft / 20);
+                        timeLeft--;
+                    }
+                }.runTaskTimer(Main.instance, 0, 20*60);
 
 
             }

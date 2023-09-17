@@ -14,6 +14,8 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Map;
 
 public class GRGuard extends GRole {
@@ -31,19 +33,26 @@ public class GRGuard extends GRole {
         super("Garde", "Le rôle de garde propose un kit amélioré offrant une bonne résistance dès le début de jeu.");
         super.setBase(Heads.HEAD_LOW_CRACKLED_IRON_GOLEM.getSkull());
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.DAMAGE_RESISTANCE, 0, false));
-        super.setDaysRunnable(1, players -> {
-            players.forEach(player -> {
-                player.addWaitingItem(true,
-                        Items.builder(Material.IRON_HELMET).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),
-                        Items.builder(Material.IRON_CHESTPLATE).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),
-                        Items.builder(Material.IRON_LEGGINGS).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),
-                        Items.builder(Material.IRON_BOOTS).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),
-                        Items.builder(Material.IRON_SWORD).addEnchant(Enchantment.DAMAGE_ALL, 2).build(),
-                        Items.builder(Material.IRON_PICKAXE).addEnchant(Enchantment.DIG_SPEED, 1).build(),
-                        Items.builder(Material.IRON_AXE).addEnchant(Enchantment.DIG_SPEED, 1).build(),
-                        Items.builder(Material.IRON_SPADE).addEnchant(Enchantment.DIG_SPEED, 1).build());
-            });
-        });
+        /*ArrayList<ItemStack> kit = (ArrayList<ItemStack>) Arrays.asList(
+                Items.builder(Material.IRON_HELMET).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),
+                Items.builder(Material.IRON_CHESTPLATE).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),
+                Items.builder(Material.IRON_LEGGINGS).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),
+                Items.builder(Material.IRON_BOOTS).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build(),
+                Items.builder(Material.IRON_SWORD).addEnchant(Enchantment.DAMAGE_ALL, 2).build(),
+                Items.builder(Material.IRON_PICKAXE).addEnchant(Enchantment.DIG_SPEED, 1).build(),
+                Items.builder(Material.IRON_AXE).addEnchant(Enchantment.DIG_SPEED, 1).build(),
+                Items.builder(Material.IRON_SPADE).addEnchant(Enchantment.DIG_SPEED, 1).build()
+        );*/
+        ArrayList<ItemStack> kit = new ArrayList<ItemStack>();
+        kit.add(Items.builder(Material.IRON_HELMET).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build());
+        kit.add(Items.builder(Material.IRON_CHESTPLATE).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build());
+        kit.add(Items.builder(Material.IRON_LEGGINGS).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build());
+        kit.add(Items.builder(Material.IRON_BOOTS).addEnchant(Enchantment.PROTECTION_ENVIRONMENTAL, 2).build());
+        kit.add(Items.builder(Material.IRON_SWORD).addEnchant(Enchantment.DAMAGE_ALL, 2).build());
+        kit.add(Items.builder(Material.IRON_PICKAXE).addEnchant(Enchantment.DIG_SPEED, 1).build());
+        kit.add(Items.builder(Material.IRON_AXE).addEnchant(Enchantment.DIG_SPEED, 1).build());
+        kit.add(Items.builder(Material.IRON_SPADE).addEnchant(Enchantment.DIG_SPEED, 1).build());
+        super.setStarterKit(kit);
         super.setAbility1(Items.builder(Material.IRON_PICKAXE)
                 .setName("§7Capacité - §6Kit Robuste")
                 .setLore(

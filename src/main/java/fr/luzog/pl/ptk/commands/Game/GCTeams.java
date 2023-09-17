@@ -110,7 +110,7 @@ public class GCTeams {
                 GManager.getCurrentGame().removeTeam(args[2]);
                 u.succ("Equipe §6" + args[2] + "§r supprimée.");
             }
-        }else if (args.length >= 3 && args[2].equalsIgnoreCase("setblockbonus")){
+        } else if (args.length >= 3 && args[2].equalsIgnoreCase("setblockbonus")) {
             Location loc = u.getPlayer().getTargetBlock((HashSet<Byte>) null, 5).getLocation();
             if (args.length == 2)
                 u.err(CmdUtils.err_missing_arg.replace("%ARG%", "id"));
@@ -118,13 +118,27 @@ public class GCTeams {
                 u.err(CmdUtils.err_team_not_found + " (" + args[1] + ")");
             else if (args[1].equalsIgnoreCase(GTeam.GODS_ID) || args[1].equalsIgnoreCase(GTeam.SPECS_ID))
                 u.err("Cette équipe ne peut pas être modifier.");
-            else if(loc == null){
+            else if (loc == null) {
                 u.err("Vous ne regardez pas un bloc.");
             } else {
                 GManager.getCurrentGame().getTeam(args[1]).setBreakBonusLocation(loc, true);
                 u.succ("Block bonus de l'équipe §6" + args[1] + "§r défini.");
             }
-        }else if (GManager.getCurrentGame().getTeam(args[1]) != null) {
+        } else if (args.length >= 4 && args[2].equalsIgnoreCase("statusblockbonus")) {
+            // /ptk teams <id> statusblockbonus <true|false>
+            if (args.length == 2)
+                u.err(CmdUtils.err_missing_arg.replace("%ARG%", "id"));
+            else if (GManager.getCurrentGame().getTeam(args[1]) == null)
+                u.err(CmdUtils.err_team_not_found + " (" + args[1] + ")");
+            else if (args[1].equalsIgnoreCase(GTeam.GODS_ID) || args[1].equalsIgnoreCase(GTeam.SPECS_ID))
+                u.err("Cette équipe ne peut pas être modifier.");
+            else {
+                GManager.getCurrentGame().getTeam(args[1]).setBreakBonusClaimed(Boolean.parseBoolean(args[3]), true);
+                u.succ("Status du block bonus de l'équipe §6" + args[1] + "§r défini.");
+            }
+
+
+        } else if (GManager.getCurrentGame().getTeam(args[1]) != null) {
             u.setSyntaxe(syntaxe_team);
             GTeam t = GManager.getCurrentGame().getTeam(args[1]);
 
@@ -263,8 +277,8 @@ public class GCTeams {
                         u.succ("Tous les joueurs de l'équipe §f" + t.getColor() + t.getName() + "§r ont été téléportés.");
                     } else
                         u.err("Le joueur §6" + args[3] + "§r est introuvable.");
-                }else if (args.length < 6) {
-                        u.err(CmdUtils.err_missing_arg.replace("%ARG%", "<x> <y> <z> [<yaw>] [<pitch>] [<world>]"));
+                } else if (args.length < 6) {
+                    u.err(CmdUtils.err_missing_arg.replace("%ARG%", "<x> <y> <z> [<yaw>] [<pitch>] [<world>]"));
                 } else {
                     try {
                         double x = Double.parseDouble(args[3]);
@@ -345,7 +359,7 @@ public class GCTeams {
                 continue;
             hasAnyOption = true;
             boolean isEmpty = arg.length() < 3 || arg.charAt(1) != ' ' || arg.substring(2).replace(" ", "").length() == 0;
-            if (arg.toLowerCase().equals("d") || arg.toLowerCase().startsWith("d ")) {
+            if (arg.equalsIgnoreCase("d") || arg.toLowerCase().startsWith("d ")) {
                 if (isEmpty)
                     u.err(" - " + CmdUtils.err_missing_arg.replace("%ARG%", "displayName"));
                 else if (handleString(arg, 2).length() > 32)
@@ -354,7 +368,7 @@ public class GCTeams {
                     t.setName(handleString(arg, 2), true);
                     u.succ(" - Nom : §f" + t.getColor() + t.getName());
                 }
-            } else if (arg.toLowerCase().equals("p") || arg.toLowerCase().startsWith("p ")) {
+            } else if (arg.equalsIgnoreCase("p") || arg.toLowerCase().startsWith("p ")) {
                 if (isEmpty)
                     u.err(" - " + CmdUtils.err_missing_arg.replace("%ARG%", "prefix"));
                 else if (handleString(arg, 2).length() > 32)
@@ -363,7 +377,7 @@ public class GCTeams {
                     t.setPrefix(handleString(arg, 2), true);
                     u.succ(" - Préfixe : §7'§f" + t.getColor() + t.getPrefix() + "§7'");
                 }
-            } else if (arg.toLowerCase().equals("c") || arg.toLowerCase().startsWith("c ")) {
+            } else if (arg.equalsIgnoreCase("c") || arg.toLowerCase().startsWith("c ")) {
                 if (isEmpty)
                     u.err(" - " + CmdUtils.err_missing_arg.replace("%ARG%", "color"));
                 else {
@@ -374,7 +388,7 @@ public class GCTeams {
                         u.err(" - Couleur '" + handleString(arg, 2) + "' inconnue.");
                     }
                 }
-            } else if (arg.toLowerCase().equals("r") || arg.toLowerCase().startsWith("r ")) {
+            } else if (arg.equalsIgnoreCase("r") || arg.toLowerCase().startsWith("r ")) {
                 if (isEmpty)
                     u.err(" - " + CmdUtils.err_missing_arg.replace("%ARG%", "radius"));
                 else {
@@ -385,7 +399,7 @@ public class GCTeams {
                         u.err(" - Rayon '" + handleString(arg, 2) + "' invalide.");
                     }
                 }
-            } else if (arg.toLowerCase().equals("s") || arg.toLowerCase().startsWith("s ")) {
+            } else if (arg.equalsIgnoreCase("s") || arg.toLowerCase().startsWith("s ")) {
                 if (isEmpty)
                     u.err(" - " + CmdUtils.err_missing_arg.replace("%ARG%", "<x> <y> <z>"));
                 else if (handleString(arg, 2).split(" ").length <= 1)
@@ -554,29 +568,29 @@ public class GCTeams {
                         addAll(completeOptions(sender, args));
                     } else if (args[2].equalsIgnoreCase("tpto")) {
                         if (args.length == 4) {
-                            if(sender instanceof Player)
+                            if (sender instanceof Player)
                                 add(((Player) sender).getLocation().getX() + "");
                             else
                                 add("0.0");
                             addAll(Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList()));
                         } else if (args.length == 5) {
-                            if(sender instanceof Player)
+                            if (sender instanceof Player)
                                 add(((Player) sender).getLocation().getY() + "");
                             else
                                 add("0.0");
                         } else if (args.length == 6) {
-                            if(sender instanceof Player)
+                            if (sender instanceof Player)
                                 add(((Player) sender).getLocation().getZ() + "");
                             else
                                 add("0.0");
                         } else if (args.length == 7) {
-                            if(sender instanceof Player)
+                            if (sender instanceof Player)
                                 add(((Player) sender).getLocation().getYaw() + "");
                             else
                                 add("0.0");
                             addAll(Bukkit.getWorlds().stream().map(World::getName).collect(Collectors.toList()));
                         } else if (args.length == 8) {
-                            if(sender instanceof Player)
+                            if (sender instanceof Player)
                                 add(((Player) sender).getLocation().getPitch() + "");
                             else
                                 add("0.0");

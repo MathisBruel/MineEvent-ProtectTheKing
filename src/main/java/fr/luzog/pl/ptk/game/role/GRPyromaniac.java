@@ -38,19 +38,15 @@ public class GRPyromaniac extends GRole {
         super.setEnchantLimit(Enchantment.FIRE_ASPECT, 1);
         super.setEnchantLimit(Enchantment.ARROW_FIRE, 1);
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.FIRE_RESISTANCE, 0, false));
-        super.setDaysRunnable(1, (players) -> {
-            players.forEach((player) -> {
-                ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
-                EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();
-                meta.addStoredEnchant(Enchantment.FIRE_ASPECT, 1, true);
-                book.setItemMeta(meta);
-                ItemStack flintAndSteel = new ItemStack(Material.FLINT_AND_STEEL);
-                flintAndSteel.addEnchantment(Enchantment.DURABILITY, 3);
-                flintAndSteel = new CustomNBT(flintAndSteel).set(GRole.ALLOWED_ITEM_TAG, true).build();
-                player.addWaitingItem(true, book, flintAndSteel,
-                        new ItemStack(Material.LAVA_BUCKET), new ItemStack(Material.LAVA_BUCKET));
-            });
-        });
+        ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
+        EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();
+        meta.addStoredEnchant(Enchantment.FIRE_ASPECT, 1, true);
+        book.setItemMeta(meta);
+        ItemStack flintAndSteel = new ItemStack(Material.FLINT_AND_STEEL);
+        flintAndSteel.addEnchantment(Enchantment.DURABILITY, 3);
+        flintAndSteel = new CustomNBT(flintAndSteel).set(GRole.ALLOWED_ITEM_TAG, true).build();
+        super.addStarterKitItem(book);
+        super.addStarterKitItem(flintAndSteel);
         super.setAbility1(Items.builder(Material.FLINT_AND_STEEL)
                 .setName("§7Capacité - §6Kit Inflammable")
                 .setLore(

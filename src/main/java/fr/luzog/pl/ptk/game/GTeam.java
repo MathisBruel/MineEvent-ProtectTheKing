@@ -479,8 +479,11 @@ public class GTeam {
      */
     @Deprecated
     public void addPlayer(GPlayer player) {
-        if (player.getTeam() == null)
+        if (player.getTeam() == null) {
             player.setTeam(id, true);
+            player.getPlayer().setPlayerListName(getPrefix() + player.getName());
+            player.getPlayer().setDisplayName(getPrefix() + player.getName());
+        }
         else
             throw new GException.PlayerAlreadyInTeamException(id, player.getName());
     }

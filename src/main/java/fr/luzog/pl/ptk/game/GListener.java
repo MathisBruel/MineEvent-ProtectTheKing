@@ -227,12 +227,12 @@ public class GListener {
                         k = "§6§l♔ ";
                     }
                     p.setDisplayName(displayName);
+
                     if( !gPlayer.getPlayer().hasPotionEffect(PotionEffectType.INVISIBILITY)) {
                         NametagEdit.getApi().setNametag(p, gPlayer.getTeam().getPrefix()+ " " + k + gPlayer.getTeam().getColor(), "");
                     }else{
                         NametagEdit.getApi().hideNametag(p);
                     }
-
                     if (gPlayer.getTeam() == null)
                         displayName = "§8§l[§4" + SpecialChars.ATOM + "§8§l]§8 » " + displayName;
 
@@ -243,6 +243,7 @@ public class GListener {
                             displayName += Vanish.pre_suf_ix;
 
                     p.setPlayerListName(displayName);
+
 
                     if (!p.getScoreboard().equals(gPlayer.getPersonalListener().getScoreboard()))
                         p.setScoreboard(gPlayer.getPersonalListener().getScoreboard());

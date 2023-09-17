@@ -29,13 +29,8 @@ public class GRMiner extends GRole{
         super.setBase(Heads.HEAD_MINER.getSkull());
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.SPEED, 0, false));
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.FAST_DIGGING, 0, false));
-        super.setDaysRunnable(1, players -> {
-            players.forEach(player -> {
-                player.addWaitingItem(true,
-                        Items.builder(Material.DIAMOND_PICKAXE).addEnchant(Enchantment.DIG_SPEED, 3).addEnchant(Enchantment.DURABILITY, 3).addEnchant(Enchantment.LOOT_BONUS_BLOCKS, 2).build());
-                        Items.builder(Material.DIAMOND_AXE).addEnchant(Enchantment.DIG_SPEED, 3).addEnchant(Enchantment.DURABILITY, 3).build();
-            });
-        });
+        super.addStarterKitItem(Items.builder(Material.DIAMOND_PICKAXE).addEnchant(Enchantment.DIG_SPEED, 3).addEnchant(Enchantment.DURABILITY, 3).addEnchant(Enchantment.LOOT_BONUS_BLOCKS, 2).build());
+        super.addStarterKitItem(Items.builder(Material.DIAMOND_AXE).addEnchant(Enchantment.DIG_SPEED, 3).addEnchant(Enchantment.DURABILITY, 3).build());
     }
 
     @Events.Event

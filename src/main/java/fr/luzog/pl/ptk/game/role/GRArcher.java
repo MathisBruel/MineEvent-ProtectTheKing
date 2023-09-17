@@ -37,15 +37,12 @@ public class GRArcher extends GRole {
         super.setBase(Heads.HEAD_CURSED_SKELETON.getSkull());
         super.setEnchantLimit(Enchantment.ARROW_KNOCKBACK, 1);
         super.setEnchantLimit(Enchantment.ARROW_INFINITE, 1);
-        super.setDaysRunnable(1, (players) -> {
-            players.forEach((player) -> {
-                ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
-                EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();
-                meta.addStoredEnchant(Enchantment.ARROW_KNOCKBACK, 1, true);
-                book.setItemMeta(meta);
-                player.addWaitingItem(true, new ItemStack(Material.BOW), new ItemStack(Material.ARROW, 32), book);
-            });
-        });
+        ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
+        EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();
+        meta.addStoredEnchant(Enchantment.ARROW_KNOCKBACK, 1, true);
+        book.setItemMeta(meta);
+        super.addStarterKitItem(book);
+
         super.setAbility1(Items.builder(Material.BOW)
                 .setName("§7Capacité - §6Kit de l'Hirondelle")
                 .setLore(

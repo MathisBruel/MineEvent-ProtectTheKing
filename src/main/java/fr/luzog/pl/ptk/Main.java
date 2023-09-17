@@ -6,13 +6,12 @@ import fr.luzog.pl.ptk.commands.Other.Ad;
 import fr.luzog.pl.ptk.events.Events;
 import fr.luzog.pl.ptk.game.GListener;
 import fr.luzog.pl.ptk.game.GManager;
-import fr.luzog.pl.ptk.utils.Color;
-import fr.luzog.pl.ptk.utils.Config;
-import fr.luzog.pl.ptk.utils.Crafting;
+import fr.luzog.pl.ptk.utils.*;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -38,6 +37,7 @@ public class Main extends JavaPlugin implements Listener {
     public static Config.Kit kitConfig;
 
     public static boolean customCrafts, customCraftingTable, customLootingBlocksSystem, customLootingMobsSystem;
+    public static Bossy bossy;
 
     @Override
     public void onLoad() {
@@ -46,6 +46,8 @@ public class Main extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        bossy = new Bossy(this);
+        Bukkit.getOnlinePlayers().forEach(bossy::hide);
         globalConfig = new Config.Globals("Globals.yml").load()
                 .setVersion(VERSION, true)
                 .setLang("fr-FR", false)
@@ -276,6 +278,9 @@ public class Main extends JavaPlugin implements Listener {
         soufDate();
         Color.sout(FOOTER);
         System.out.println(" ");
+        for(Player p : Bukkit.getOnlinePlayers()){
+            bossy.hide(p);
+        }
     }
 
     public static void saveAll(boolean headerAndFooter) {

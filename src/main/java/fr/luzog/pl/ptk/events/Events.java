@@ -1179,21 +1179,39 @@ public class Events implements Listener {
     @EventHandler
     public static void onDrinkPotion(PlayerItemConsumeEvent e){
         // if is a strength potion
-        /*if(e.getItem().getType() == Material.POTION && e.getItem().getDurability() == 8233){
+        if(e.getItem().getType() == Material.POTION && e.getItem().getDurability() == 8201){
             Player p = e.getPlayer();
             GPlayer gp = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(p.getName(), false);
             if(gp != null){
-                BarUtil.setBar(gp.getPlayer(), "Force", 1);
-                // Mettre à jour la bossbar en fonction du temps restant
-new BukkitRunnable() {
+                Bossy bossy = Main.bossy;
+                bossy.hide(p.getPlayer());
+                bossy.set(p.getPlayer(), "§cIl vous reste §e3:00 §cavant que votre force ne disparaisse", 1);
+                bossy.show(p.getPlayer());
+                e.setCancelled(true);
+                p.getInventory().setItem(e.getPlayer().getInventory().getHeldItemSlot(), new ItemStack(Material.AIR));
+                gp.getRoleInfo().setForceModifier(1.1);
+                // créer une task qui va s'executer toutes les seconde pour faire un bossy.setPercent(p.getPlayer(), percent); jusqu'a ce que timeLeft == 0
+                new BukkitRunnable() {
+                    float timeLeft = 180;
                     @Override
                     public void run() {
-                        if(BarUtil.getBar(gp.getPlayer(), "Force") != null){
-                            BarUtil.setBar(gp.getPlayer(), "Force", BarUtil.getBar(gp.getPlayer(), "Force").getProgress() - 0.1);
+                        if(timeLeft == 0){
+                            bossy.hide(p.getPlayer());
+                            gp.getRoleInfo().setForceModifier(1.0);
+                            cancel();
+                        }else {
+                            int minutes = (int) (timeLeft / 60);
+                            int seconds = (int) (timeLeft % 60);
+                            String time = minutes + ":" + (seconds < 10 ? "0" + seconds : seconds);
+                            Float percent = Float.valueOf((timeLeft / 180f));
+                            System.out.println(percent);
+                            bossy.set(p.getPlayer(), "§cIl vous reste §e" + time + " §cavant que votre force ne disparaisse", percent);
+
+                            timeLeft--;
                         }
                     }
                 }.runTaskTimer(Main.instance, 0, 20);
             }
-        }*/
+        }
     }
 }

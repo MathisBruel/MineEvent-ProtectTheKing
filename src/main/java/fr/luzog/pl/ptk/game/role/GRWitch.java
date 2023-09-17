@@ -89,22 +89,16 @@ public class GRWitch extends GRole {
         super.setBase(Heads.HEAD_WITCH.getSkull());
         super.setPotionLimit(PotionEffectType.INCREASE_DAMAGE, 0);
         super.setPotionLimit(PotionEffectType.HARM, 1);
-        super.setDaysRunnable(1, (players) -> {
-            players.forEach((player) -> {
-                // 2x 16388: Poison I throwable
-                // 2x 16424: Weakness I throwable
-                // 1x 16428: Instant Damage II throwable
-                // 1x 16385: Regeneration I throwable
-                // 1x  8201: Strength I drinkable
-                player.addWaitingItem(true, witcherize(new ItemStack(Material.POTION, 1, (short) 16388)),
-                        witcherize(new ItemStack(Material.POTION, 1, (short) 16388)),
-                        witcherize(new ItemStack(Material.POTION, 1, (short) 16424)),
-                        witcherize(new ItemStack(Material.POTION, 1, (short) 16424)),
-                        witcherize(new ItemStack(Material.POTION, 1, (short) 16428)),
-                        witcherize(new ItemStack(Material.POTION, 1, (short) 16385)),
-                        witcherize(new ItemStack(Material.POTION, 1, (short) 8201)));
-            });
-        });
+        ArrayList<ItemStack> items = new ArrayList<>();
+        items.add(witcherize(new ItemStack(Material.POTION, 1, (short) 16388)));
+        items.add(witcherize(new ItemStack(Material.POTION, 1, (short) 16388)));
+        items.add(witcherize(new ItemStack(Material.POTION, 1, (short) 16424)));
+        items.add(witcherize(new ItemStack(Material.POTION, 1, (short) 16424)));
+        items.add(witcherize(new ItemStack(Material.POTION, 1, (short) 16428)));
+        items.add(witcherize(new ItemStack(Material.POTION, 1, (short) 16385)));
+        items.add(witcherize(new ItemStack(Material.POTION, 1, (short) 8201)));
+
+        super.setStarterKit(items);
         super.setAbility1(Items.builder(Material.FERMENTED_SPIDER_EYE)
                 .setName("§7Capacité - §6Kit Mortifiant")
                 .setLore(

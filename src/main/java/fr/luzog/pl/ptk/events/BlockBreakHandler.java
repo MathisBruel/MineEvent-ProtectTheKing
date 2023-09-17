@@ -8,6 +8,7 @@ import fr.luzog.pl.ptk.game.GPlayer;
 import fr.luzog.pl.ptk.game.GTeam;
 import fr.luzog.pl.ptk.utils.Broadcast;
 import fr.luzog.pl.ptk.utils.Utils;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -81,9 +82,12 @@ public class BlockBreakHandler {
                         /*p.addWaitingEffect(true, new PotionEffect(PotionEffectType.REGENERATION, 100, 2),
                                 new PotionEffect(PotionEffectType.ABSORPTION, 1000000, 4, false, false));*/
                         // add 2 hearts
-                        p.getPlayer().setMaxHealth(e.getPlayer().getMaxHealth() + 2);
-                        p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, 1));
-                        p.addBonus(1, true);
+                        if(Bukkit.getOnlinePlayers().contains(p.getPlayer())){
+                            p.getPlayer().setMaxHealth(e.getPlayer().getMaxHealth() + 2);
+                            p.getPlayer().setHealth(p.getPlayer().getHealth() + 2.5);
+                            //p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, 1));
+                            p.addBonus(1, true);
+                        }
 
                     });
                     t.setBreakBonusClaimed(true, true);

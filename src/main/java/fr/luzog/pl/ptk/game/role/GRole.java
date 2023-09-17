@@ -4,9 +4,11 @@ import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.GPlayer;
 import fr.luzog.pl.ptk.guis.Guis;
 import fr.luzog.pl.ptk.utils.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.Potion;
@@ -339,6 +341,7 @@ public class GRole {
     private Map<PotionEffectType, Integer> potionLimit;
     private Map<Integer, RoleRunnable> daysRunnables;
     private ItemStack ability1, ability2, ability3, ability4;
+    private ArrayList<ItemStack> starterKit;
 
     public GRole(String name, String description) {
         this.name = name;
@@ -364,13 +367,14 @@ public class GRole {
         this.ability2 = null;
         this.ability3 = null;
         this.ability4 = null;
+        this.starterKit = new ArrayList<>();
     }
 
     public GRole(String name, ItemStack base, String description, float health, int armorLimit,
                  List<Utils.PermaEffect> permaEffects, List<Material> materialLimit,
                  Map<Enchantment, Integer> enchantLimit, Map<PotionEffectType, Integer> potionLimit,
                  Map<Integer, RoleRunnable> daysRunnables, ItemStack ability1, ItemStack ability2,
-                 ItemStack ability3, ItemStack ability4) {
+                 ItemStack ability3, ItemStack ability4, ArrayList<ItemStack> starterKit) {
         this.name = name;
         this.base = base;
         this.description = description;
@@ -385,6 +389,7 @@ public class GRole {
         this.ability2 = ability2;
         this.ability3 = ability3;
         this.ability4 = ability4;
+        this.starterKit = starterKit;
     }
 
     /**
@@ -584,6 +589,30 @@ public class GRole {
 //        map.put("days-runnables", daysRunnables);
 //        return map;
 //    }
+
+    public ArrayList<ItemStack> getStarterKit() {
+        return starterKit;
+    }
+
+    public void setStarterKit(ArrayList<ItemStack> starterKit) {
+        this.starterKit = starterKit;
+    }
+
+    public void addStarterKitItem(ItemStack item) {
+        starterKit.add(item);
+    }
+
+    public void removeStarterKitItem(ItemStack item) {
+        starterKit.remove(item);
+    }
+
+    public void clearStarterKit() {
+        starterKit.clear();
+    }
+
+    public void setStarterKitItem(int index, ItemStack item) {
+        starterKit.set(index, item);
+    }
 
     public String getName() {
         return name;

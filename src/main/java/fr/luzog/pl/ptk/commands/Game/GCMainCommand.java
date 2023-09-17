@@ -75,8 +75,15 @@ public class GCMainCommand implements CommandExecutor, TabCompleter {
                         GCPermissions.onCommand(sender, command, msg, args);
                     break;
                 case "players":
-                    if (hasPerm(sender, true, true) && isNotNull(sender, true))
-                        GCPlayers.onCommand(sender, command, msg, args);
+                    if (hasPerm(sender, true, true) && isNotNull(sender, true)) {
+                        try {
+                            GCPlayers.onCommand(sender, command, msg, args);
+                        } catch (InstantiationException e) {
+                            e.printStackTrace();
+                        } catch (IllegalAccessException e) {
+                            e.printStackTrace();
+                        }
+                    }
                     break;
                 case "portal":
                     if (hasPerm(sender, true, true) && isNotNull(sender, true))
