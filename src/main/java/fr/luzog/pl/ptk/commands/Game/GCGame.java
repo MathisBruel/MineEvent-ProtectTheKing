@@ -144,7 +144,7 @@ public class GCGame {
             String msg2 = "§6§lLes coordonnées des rois sont : \n";
             for (GPlayer p : manager.getPlayers()) {
                 if (p.getRoleInfo() != null && p.getRoleInfo().getRoleType() == GRole.Roles.KING) {
-                    msg2 += p.getPlayer().getName() + " : !" + p.getPlayer().getLocation().getBlockX() + " !" + p.getPlayer().getLocation().getBlockY() + " !" + p.getPlayer().getLocation().getBlockZ() + "\n";
+                    msg2 += p.getPlayer().getName() + " : !" + p.getPlayer().getLocation().getBlockX() + " !" + p.getPlayer().getLocation().getBlockY() + " !" + p.getPlayer().getLocation().getBlockZ() + " (!" + p.getPlayer().getLocation().getWorld().getName() + " )\n";
                 }
             }
             Broadcast.log(msg2);

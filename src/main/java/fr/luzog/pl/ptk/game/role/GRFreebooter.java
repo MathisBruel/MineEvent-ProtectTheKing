@@ -96,7 +96,7 @@ public class GRFreebooter extends GRole {
     @Events.Event
     public void onDeath(GPlayer gp) {
         if (gp.getRoleInfo() != null) {
-            double modifier = gp.getRoleInfo().getHealthModifier() - 1;
+            double modifier = gp.getRoleInfo().getHealthModifier() - 2;
             if (modifier < -10) {
                 modifier = -10;
             }

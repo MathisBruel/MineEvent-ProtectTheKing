@@ -10,6 +10,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Map;
+import java.util.Random;
 
 public class GRVampire extends GRole{
     public static class Info extends GRole.Info {
@@ -29,8 +30,8 @@ public class GRVampire extends GRole{
 
     @Events.Event
     public void onDamage(GPlayer p){
-        // regen de 0.5 coeurs
-        p.getPlayer().setHealth(p.getPlayer().getHealth() + 1);
+        // regen de 0.5 coeurs random / 3
+        if (p.getPlayer().getHealth() < 20 && new Random().nextInt(3) == 0) p.getPlayer().setHealth(p.getPlayer().getHealth() + 1);
     }
 
     @Events.Event

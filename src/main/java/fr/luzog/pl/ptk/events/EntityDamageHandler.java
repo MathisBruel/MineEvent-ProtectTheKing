@@ -50,7 +50,10 @@ public class EntityDamageHandler {
             if(((Player) e.getEntity()).getKiller() != null ) {
                 GPlayer fp2 = GManager.getCurrentGame() == null ? null : GManager.getCurrentGame().getPlayer(((Player) e.getEntity()).getKiller().getName(), false);
                 if (fp2 != null && fp2.getRoleInfo() instanceof GRVampire.Info) {
-                    ((GRVampire) fp2.getRoleInfo().getRoleType().getRole()).onDamage(fp2);
+                    // 1 chance sur 3
+                    if(new Random().nextInt(3) == 0) {
+                        ((GRVampire) fp2.getRoleInfo().getRoleType().getRole()).onDamage(fp2);
+                    }
                 }
             }
 

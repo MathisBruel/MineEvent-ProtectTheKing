@@ -26,7 +26,6 @@ public class GRKing extends GRole {
         super.setBase(Heads.MISC_CROWN_ICON_YELLOW.getSkull());
         super.setHealth(40);
         super.setArmorLimit(0b0000_0000_0000_0000);
-        super.setEnchantLimit(Enchantment.DAMAGE_ALL, 4);
         super.addPermaEffects(new Utils.PermaEffect(PotionEffectType.NIGHT_VISION, 0, false),
                 new Utils.PermaEffect(PotionEffectType.FIRE_RESISTANCE, 0, false),
                 new Utils.PermaEffect(PotionEffectType.DAMAGE_RESISTANCE, 0, false));
