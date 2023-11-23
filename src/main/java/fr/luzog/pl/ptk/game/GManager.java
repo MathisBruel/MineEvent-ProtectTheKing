@@ -1,6 +1,5 @@
 package fr.luzog.pl.ptk.game;
 
-import com.nametagedit.plugin.NametagEdit;
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.role.GRKing;
 import fr.luzog.pl.ptk.game.role.GRole;
@@ -870,7 +869,6 @@ public class GManager {
                     });
                     setPriority(new GPermissions(GPermissions.Definition.DEFAULT), true);
                     setState(State.RUNNING, true);
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "heal @a");
                 });
     }
 

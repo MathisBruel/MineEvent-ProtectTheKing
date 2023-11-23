@@ -242,10 +242,11 @@ public class GTeam {
         scoreboardTeam.getPlayers().forEach(p -> scoreboardTeam.removePlayer(p));
         scoreboardTeam.getEntries().forEach(e -> scoreboardTeam.addEntry(e));
         getPlayers().forEach(p -> {
-            if (p.getName() != null)
+            if (p.getName() != null) {
                 scoreboardTeam.addPlayer(Bukkit.getOfflinePlayer(p.getName()));
+                System.out.println("Updated player "+ p.getPlayer() +"  for team " + getName() + " (" + getPlayers().size() + " players) (" + scoreboardTeam.getPrefix() + ")");
+            }
         });
-        System.out.println("Updated players for team " + getName() + " (" + getPlayers().size() + " players)");
     }
 
     public void updateParams() {

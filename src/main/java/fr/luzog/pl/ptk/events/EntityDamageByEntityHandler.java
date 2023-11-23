@@ -1,8 +1,5 @@
 package fr.luzog.pl.ptk.events;
 
-import com.nametagedit.plugin.NametagEdit;
-import com.nametagedit.plugin.api.NametagAPI;
-import com.nametagedit.plugin.api.data.Nametag;
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.game.GManager;
 import fr.luzog.pl.ptk.game.GPermissions;

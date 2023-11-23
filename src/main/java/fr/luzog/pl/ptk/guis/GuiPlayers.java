@@ -63,6 +63,7 @@ public class GuiPlayers {
                         "  §aUUID : §7" + (op.isOnline() ? op.getUniqueId() : gPlayer == null ? "null" : gPlayer.getLastUuid()),
                         "  §aTeam : §f" + (gPlayer == null ? "§4§lHors Jeu" : gPlayer.getTeam() == null ? "§cAucune" : gPlayer.getTeam().getName()),
                         "  §aNom d'Affichage : §f" + (gPlayer == null ? op.isOnline() ? op.getPlayer().getDisplayName() : "§7null" : gPlayer.getDisplayName()),
+                        "  §aRôle : §f" + (gPlayer == null ? "§4§lHors Jeu" : gPlayer.getRoleInfo() == null ? "§cAucun" : gPlayer.getRoleInfo().getRoleType().getRole().getName()),
                         "    ---",
                         "  §aVie : §c" + (op.isOnline() ? df.format(op.getPlayer().getFoodLevel()) + "§7 /20.0" : "§cHors Ligne"),
                         "  §aNourriture : §a" + (op.isOnline() ? df.format(op.getPlayer().getFoodLevel()) + "§7 /20.0" : "§cHors Ligne"),

@@ -414,8 +414,17 @@ public class GRole {
             new BukkitRunnable() {
                 @Override
                 public void run() {
-                    new ArrayList<>(permaEffects).forEach(e ->
-                            p.addPotionEffect(e.toPotionEffect(260), true));
+                    new ArrayList<>(permaEffects).forEach(e -> {
+                        if(!p.hasPotionEffect(e.getType()))
+                            p.addPotionEffect(e.toPotionEffect(260), true);
+                        for (PotionEffect activePotionEffect : p.getActivePotionEffects()) {
+                            if (activePotionEffect.getType().getId() == e.getType().getId()) {
+                                if (activePotionEffect.getDuration() <= 5) {
+                                    p.addPotionEffect(e.toPotionEffect(260), true);
+                                }
+                            }
+                        }
+                    });
                 }
             }.runTask(Main.instance);
         }

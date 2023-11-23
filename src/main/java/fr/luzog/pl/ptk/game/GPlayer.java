@@ -2,7 +2,6 @@ package fr.luzog.pl.ptk.game;
 
 import fr.luzog.pl.ptk.Main;
 import fr.luzog.pl.ptk.commands.Admin.Vanish;
-import fr.luzog.pl.ptk.game.role.GRKnight;
 import fr.luzog.pl.ptk.game.role.GRole;
 import fr.luzog.pl.ptk.utils.Config;
 import fr.luzog.pl.ptk.utils.PlayerStats;
@@ -103,6 +102,7 @@ public class GPlayer {
     private List<PotionEffect> waitingEffects;
     private int bonus;
 
+
     public GPlayer(@Nullable String name, @Nullable GRole.Info roleInfo,
                    @Nullable PlayerStats stats, @Nullable GPermissions personalPermissions, int bonus) {
         this.name = name;
@@ -150,7 +150,6 @@ public class GPlayer {
     public boolean hasPermission(GPermissions.Type permissionType, Location loc) {
         return hasPermission(permissionType, loc, 0);
     }
-
 
 
     public boolean hasPermission(GPermissions.Type permissionType, Location loc, int incrementTeamRadius) {
@@ -593,7 +592,7 @@ public class GPlayer {
 
     public void setBonus(int bonus, boolean save) {
         this.bonus = bonus;
-        if (save){
+        if (save) {
             if (getManager() != null) {
                 if (!getConfig(getManager().getId()).exists())
                     saveToConfig(getManager().getId(), true);
@@ -604,7 +603,7 @@ public class GPlayer {
 
     public void addBonus(int bonus, boolean save) {
         this.bonus += bonus;
-        if (save){
+        if (save) {
             if (getManager() != null) {
                 if (!getConfig(getManager().getId()).exists())
                     saveToConfig(getManager().getId(), true);
@@ -615,7 +614,7 @@ public class GPlayer {
 
     public void removeBonus(int bonus, boolean save) {
         this.bonus -= bonus;
-        if (save){
+        if (save) {
             if (getManager() != null) {
                 if (!getConfig(getManager().getId()).exists())
                     saveToConfig(getManager().getId(), true);

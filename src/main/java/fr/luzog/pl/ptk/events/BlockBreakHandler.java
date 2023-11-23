@@ -83,10 +83,11 @@ public class BlockBreakHandler {
                                 new PotionEffect(PotionEffectType.ABSORPTION, 1000000, 4, false, false));*/
                         // add 2 hearts
                         if(Bukkit.getOnlinePlayers().contains(p.getPlayer())){
-                            p.getPlayer().setMaxHealth(e.getPlayer().getMaxHealth() + 2);
-                            p.getPlayer().setHealth(p.getPlayer().getHealth() + 2.5);
-                            //p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, 1));
                             p.addBonus(1, true);
+                            p.getPlayer().setMaxHealth(e.getPlayer().getMaxHealth() + 2);
+                            // heal 2 hearts
+                            p.getPlayer().setHealth(p.getPlayer().getHealth() + 4);
+
                         }
 
                     });

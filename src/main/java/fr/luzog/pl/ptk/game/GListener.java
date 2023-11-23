@@ -22,6 +22,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.NameTagVisibility;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 
@@ -98,7 +99,9 @@ public class GListener {
 
                 if (manager.getState() == GManager.State.RUNNING) {
                     manager.increaseTime(5, false);
-
+                    if(manager.getDay() == 1 && manager.getTime() <= 5){
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "heal @a");
+                    }
                     if (manager.getTime() >= 24000) {
                         manager.increaseDay(true);
                         manager.setTime(0, false);
