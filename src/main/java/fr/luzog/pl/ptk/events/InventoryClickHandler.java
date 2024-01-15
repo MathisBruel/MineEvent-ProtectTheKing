@@ -91,7 +91,8 @@ public class InventoryClickHandler {
                 }
                 if(nbt.getBoolean("PlagueBaton")){
                     if(gp.getRoleInfo() instanceof GRDoctorOfPlague.Info){
-                        if(!e.getInventory().getType().equals(InventoryType.PLAYER)){
+                        System.out.println(e.getInventory().getType());
+                        if(!e.getInventory().getType().equals(InventoryType.CRAFTING)){
                             e.setCancelled(true);
                         }
                     }else{

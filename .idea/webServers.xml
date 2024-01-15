@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="c7cf22f2-b4b6-4acd-ad5a-70b1f5912da2" name="ptk">
+        <fileTransfer rootFolder="/plugins/" accessType="SFTP" host="panel.mineevent.fr" port="25601" sshConfigId="4cb24aff-c78b-4749-afed-308dca42ab01" sshConfig="mathis_bruel.cd550a1a@panel.mineevent.fr:25601 password">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>

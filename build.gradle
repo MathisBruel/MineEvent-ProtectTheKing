@@ -35,5 +35,5 @@ test {
 }
 
 jar.destinationDir = new File("Build - Jar Files")
-shadowJar.destinationDir = new File("C:\\Users\\mathi\\Documents\\ServeurTest1.8-2\\plugins")
+//shadowJar.destinationDir = new File("C:\\Users\\mathi\\Documents\\ServeurTest1.8-2\\plugins")
 

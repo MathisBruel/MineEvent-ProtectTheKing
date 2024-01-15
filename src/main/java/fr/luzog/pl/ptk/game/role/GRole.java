@@ -415,6 +415,27 @@ public class GRole {
                 @Override
                 public void run() {
                     new ArrayList<>(permaEffects).forEach(e -> {
+                        System.out.println(e.getType());
+                                if (e.getType().getId() != PotionEffectType.SPEED.getId() || !p.getActivePotionEffects().contains(e.getType())) {
+                                    p.addPotionEffect(e.toPotionEffect(260), true);
+                                } else {
+                                    for (PotionEffect activePotionEffect : p.getActivePotionEffects()) {
+                                        if (activePotionEffect.getType().getId() == e.getType().getId()) {
+                                            if (activePotionEffect.getDuration() <= 5) {
+                                                p.addPotionEffect(e.toPotionEffect(260), true);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                    );
+
+                }
+            }.runTask(Main.instance);
+            /*new BukkitRunnable() {
+                @Override
+                public void run() {
+                    new ArrayList<>(permaEffects).forEach(e -> {
                         if(!p.hasPotionEffect(e.getType()))
                             p.addPotionEffect(e.toPotionEffect(260), true);
                         for (PotionEffect activePotionEffect : p.getActivePotionEffects()) {
@@ -426,7 +447,7 @@ public class GRole {
                         }
                     });
                 }
-            }.runTask(Main.instance);
+            }.runTask(Main.instance);*/
         }
     }
 
